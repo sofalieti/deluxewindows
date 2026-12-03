@@ -3772,6 +3772,40 @@ button.qty-pick__face:focus {
   font-size: 16px;
 }
 
+/* Hero forms: the open list overlays the fields under it.
+   .div-block-59 clips overflow, so a menu in normal flow was stretching the form. */
+.div-block-59 .qty-pick.is-open,
+.hero-nm .qty-pick.is-open {
+  position: relative;
+  z-index: 30;
+}
+
+.div-block-59 .qty-pick__menu,
+.hero-nm .qty-pick__menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  z-index: 40;
+  margin: 0;
+  box-shadow: 0 12px 24px rgba(20, 22, 28, 0.12);
+}
+
+.div-block-59 .qty-pick__menu.is-drop-up,
+.hero-nm .qty-pick__menu.is-drop-up {
+  top: auto;
+  bottom: calc(100% - 1px);
+  border-top-width: 1px;
+  border-bottom-width: 0;
+  border-radius: var(--qty-radius) var(--qty-radius) 0 0;
+  box-shadow: 0 -8px 24px rgba(20, 22, 28, 0.12);
+}
+
+.div-block-59 .qty-pick.is-open:has(.qty-pick__menu.is-drop-up) button.qty-pick__face,
+.hero-nm .qty-pick.is-open:has(.qty-pick__menu.is-drop-up) button.qty-pick__face {
+  border-radius: 0 0 var(--qty-radius) var(--qty-radius);
+}
+
 .mobile-estimate-modal__form .qty-pick {
   --qty-radius: 9px;
   margin-bottom: 8px;

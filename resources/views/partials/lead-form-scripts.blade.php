@@ -695,11 +695,17 @@
               root.style.scrollBehavior = previous;
             }
           }
-          if (!sidebar) return;
+          const overlayRoot = field.closest('.div-block-59, .hero-nm');
+          if (!sidebar && !overlayRoot) return;
           const faceRect = face.getBoundingClientRect();
           const menuHeight = menu.getBoundingClientRect().height;
-          const spaceBelow = bottomLimit - faceRect.bottom;
-          const spaceAbove = faceRect.top - topLimit;
+          let spaceBelow = bottomLimit - faceRect.bottom;
+          let spaceAbove = faceRect.top - topLimit;
+          if (overlayRoot) {
+            const rootRect = overlayRoot.getBoundingClientRect();
+            spaceBelow = Math.min(spaceBelow, rootRect.bottom - faceRect.bottom);
+            spaceAbove = Math.min(spaceAbove, faceRect.top - rootRect.top);
+          }
           menu.classList.toggle('is-drop-up', menuHeight > spaceBelow && spaceAbove >= spaceBelow);
         });
       }
