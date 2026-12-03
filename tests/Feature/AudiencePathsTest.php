@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\AudiencePaths;
+
 test('the homepage path chooser is present only as Bing-only markup', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
@@ -36,4 +38,22 @@ test('an audience page is noindex and sends other visitors home', function () {
         ->toContain('audience-homeowners-form.jpg');
 
     $this->get('/for/not-a-path')->assertNotFound();
+});
+
+test('all five audience pages render tailored hero, process, systems, faq, and form sections', function () {
+    foreach (AudiencePaths::all() as $audience) {
+        $html = $this->get(AudiencePaths::url($audience['slug']))->assertOk()->getContent();
+
+        expect($html)
+            ->toContain('class="who-hero"')
+            ->toContain(e($audience['h1']))
+            ->toContain(e($audience['eyebrow']))
+            ->toContain(e($audience['hero_cta']))
+            ->toContain(e($audience['process_title']))
+            ->toContain(e($audience['systems_title']))
+            ->toContain(e($audience['form_id']))
+            ->toContain(e($audience['submit_label']))
+            ->toContain(e($audience['faq'][0]['question']))
+            ->toContain('who-page__others');
+    }
 });

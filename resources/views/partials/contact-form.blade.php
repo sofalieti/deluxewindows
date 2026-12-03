@@ -9,27 +9,29 @@
       @if(!empty($formId))
         <input type="hidden" name="form_id" value="{{ $formId }}" />
       @endif
-      <div class="input-wrapper">
-        <input class="input w-input" type="text" name="full_name" placeholder="Full Name *"
-          value="{{ old('full_name') }}" required maxlength="255" />
-        @error('full_name')<span class="contact-form-error">{{ $message }}</span>@enderror
-      </div>
-      <div class="input-wrapper">
-        <input class="input w-input" type="email" name="email" placeholder="Email Address *"
-          value="{{ old('email') }}" required maxlength="255" autocomplete="email" />
-        @error('email')<span class="contact-form-error">{{ $message }}</span>@enderror
-      </div>
-      <div class="input-wrapper">
-        <input class="input w-input" type="tel" name="phone" placeholder="Phone Number *"
-          value="{{ old('phone') }}" required maxlength="50" autocomplete="tel" inputmode="tel" data-clarity-mask="true" />
-        @error('phone')<span class="contact-form-error">{{ $message }}</span>@enderror
-      </div>
-      <div class="input-wrapper">
-        <input class="input w-input" type="text" name="city" placeholder="City"
-          value="{{ old('city') }}" maxlength="100" data-clarity-mask="true" />
+      <div class="who-ask__contact-grid">
+        <div class="input-wrapper">
+          <input class="input w-input" type="text" name="full_name" placeholder="Full Name *"
+            value="{{ old('full_name') }}" required maxlength="255" autocomplete="name" />
+          @error('full_name')<span class="contact-form-error">{{ $message }}</span>@enderror
+        </div>
+        <div class="input-wrapper">
+          <input class="input w-input" type="email" name="email" placeholder="Email Address *"
+            value="{{ old('email') }}" required maxlength="255" autocomplete="email" />
+          @error('email')<span class="contact-form-error">{{ $message }}</span>@enderror
+        </div>
+        <div class="input-wrapper">
+          <input class="input w-input" type="tel" name="phone" placeholder="Phone Number *"
+            value="{{ old('phone') }}" required maxlength="50" autocomplete="tel" inputmode="tel" data-clarity-mask="true" />
+          @error('phone')<span class="contact-form-error">{{ $message }}</span>@enderror
+        </div>
+        <div class="input-wrapper">
+          <input class="input w-input" type="text" name="city" placeholder="City"
+            value="{{ old('city') }}" maxlength="100" autocomplete="address-level2" data-clarity-mask="true" />
+        </div>
       </div>
       @foreach($questions ?? [] as $index => $question)
-        <div class="input-wrapper">
+        <div class="input-wrapper who-ask__question">
           <label class="who-ask__label" for="audience-q-{{ $index }}">{{ $question['label'] }}</label>
           <select
             id="audience-q-{{ $index }}"
@@ -51,7 +53,7 @@
           rows="3" maxlength="2000">{{ old('message') }}</textarea>
       </div>
       <button type="submit" class="primary-button w-button contact-form-submit">
-        Send Message
+        {{ $submitLabel ?? 'Send Message' }}
       </button>
     </form>
   @endif
