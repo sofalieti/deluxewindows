@@ -71,6 +71,10 @@ jobs:
           script: |
             set -eu
             cd "${{ secrets.DEPLOY_PATH }}"
+            # Site files belong to the Hestia user; root still runs the deploy.
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0=safe.directory
+            export GIT_CONFIG_VALUE_0='*'
             git fetch origin main
             git checkout main
             # Configs that used to be server-only would block the pull once tracked.
@@ -80,7 +84,7 @@ jobs:
               fi
             done
             git pull --ff-only origin main
-            PHP_BIN=/opt/php83/bin/php
+            PHP_BIN=/usr/bin/php8.3
             if [ ! -x "$PHP_BIN" ]; then
               PHP_BIN=php
             fi
@@ -89,7 +93,8 @@ jobs:
             # LSA client id/secret live in GitHub secrets, not in git. Empty values are skipped.
             "$PHP_BIN" artisan ads:lsa-install
             "$PHP_BIN" artisan optimize:clear
-            find . -user root -exec chown www-root:www-root {} +
+            find . -user root -exec chown deluxe:deluxe {} +
+            systemctl reload php8.3-fpm || true
             if systemctl list-unit-files deluxe-windows-queue.service --no-legend | grep -q deluxe-windows-queue; then
               systemctl restart deluxe-windows-queue || true
             fi
