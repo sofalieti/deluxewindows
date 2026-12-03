@@ -88,7 +88,8 @@ jobs:
             if [ ! -x "$PHP_BIN" ]; then
               PHP_BIN=php
             fi
-            composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+            # Default php on this VPS is 8.5; Composer must run on 8.3 with the site.
+            "$PHP_BIN" /usr/bin/composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
             "$PHP_BIN" artisan migrate --force
             # LSA client id/secret live in GitHub secrets, not in git. Empty values are skipped.
             "$PHP_BIN" artisan ads:lsa-install
