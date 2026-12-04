@@ -64,9 +64,9 @@ final class HomeConceptContent
         ];
 
         $doors = [
-            ['slug' => 'vinyl-doors', 'image' => '/webflow-assets/images/6862d4e603255742b1319d0f_Frame%2048.avif', 'name' => 'Vinyl', 'text' => 'Sliding & French patio doors. Lowest upkeep, lowest price.'],
+            ['slug' => 'vinyl-doors', 'image' => '/webflow-assets/images/6862d4e603255742b1319d0f_Frame-48.avif', 'name' => 'Vinyl', 'text' => 'Sliding & French patio doors. Lowest upkeep, lowest price.'],
             ['slug' => 'wood-clad-doors', 'image' => '/webflow-assets/images/687e2bbbcf84c63258838bc4_homeguide-marvin-signature-windows-and-doors.avif', 'name' => 'Wood Clad', 'text' => 'Warm wood inside, weather armor outside. Multi-slide up to 50 ft.'],
-            ['slug' => 'fiberglass-doors', 'image' => '/webflow-assets/images/684e94a86602a96b9775c003_Frame%2048.avif', 'name' => 'Fiberglass', 'text' => 'Entry doors that read as wood and never warp or rot.'],
+            ['slug' => 'fiberglass-doors', 'image' => '/webflow-assets/images/684e94a86602a96b9775c003_Frame-48.avif', 'name' => 'Fiberglass', 'text' => 'Entry doors that read as wood and never warp or rot.'],
             ['slug' => 'aluminum-doors', 'image' => '', 'name' => 'Aluminum', 'text' => 'Slim-frame bifold & pivot doors for modern façades.'],
             ['slug' => 'steel-doors', 'image' => '', 'name' => 'Steel', 'text' => 'Hairline sightlines, maximum glass. The architect’s door.'],
             ['slug' => 'wood-doors', 'image' => '', 'name' => 'Wood', 'text' => 'True solid wood for Craftsman, Tudor and Victorian homes.'],

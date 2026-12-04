@@ -63,15 +63,16 @@ class ImageThumbnailService
         }
 
         $cachePath = $this->buildCachePath($absolutePath, $maxWidth, $maxHeight, $tuning);
-        $disk = Storage::disk(config('media.disk', 'public'));
-
-        if ($disk->exists($cachePath)) {
-            $publicUrl = $this->publicUrl($cachePath);
-
-            return $this->isWebAccessible($cachePath) ? $publicUrl : $source;
-        }
 
         try {
+            $disk = Storage::disk(config('media.disk', 'public'));
+
+            if ($disk->exists($cachePath)) {
+                $publicUrl = $this->publicUrl($cachePath);
+
+                return $this->isWebAccessible($cachePath) ? $publicUrl : $source;
+            }
+
             $generated = $this->generate($absolutePath, $maxWidth, $maxHeight, $tuning);
             if ($generated === null) {
                 return $source;

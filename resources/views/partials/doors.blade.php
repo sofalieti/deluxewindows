@@ -18,7 +18,7 @@
                     ><div class="blog-card-top-content-v1">
                       <div class="image-wrapper border-radius-image-default blog-card-top-content-v1---image min0">
                         <x-img
-                          src="/webflow-assets/images/6862d4e603255742b1319d0f_Frame%2048.avif"
+                          src="/webflow-assets/images/6862d4e603255742b1319d0f_Frame-48.avif"
                           preset="card"
                           loading="lazy"
                           alt="Vinyl Doors"
@@ -62,7 +62,7 @@
                     ><div class="blog-card-top-content-v1">
                       <div class="image-wrapper border-radius-image-default blog-card-top-content-v1---image min0">
                         <x-img
-                          src="/webflow-assets/images/684e94a86602a96b9775c003_Frame%2048.avif"
+                          src="/webflow-assets/images/684e94a86602a96b9775c003_Frame-48.avif"
                           preset="card"
                           loading="lazy"
                           alt="Fiberglass Doors "
