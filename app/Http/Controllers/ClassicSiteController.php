@@ -471,6 +471,18 @@ class ClassicSiteController extends Controller
         return view('new-construction');
     }
 
+    public function compare(Request $request)
+    {
+        $page = \App\Support\CompetitorCompare::resolve($request->query('vs'));
+        $metadata = \App\Support\CompetitorCompare::metadata($page);
+
+        return view('compare.show', [
+            'compare' => $page,
+            'pageMetadata' => $metadata,
+            'pageSchemas' => app(\App\Services\Seo\SchemaBuilder::class)->build($metadata),
+        ]);
+    }
+
     public function audience(string $slug)
     {
         $audience = \App\Support\AudiencePaths::find($slug);
@@ -629,6 +641,15 @@ class ClassicSiteController extends Controller
             }
         }
 
+        $comparedSlug = null;
+        if ($request->has('compared_with')) {
+            $comparedSlug = \App\Support\CompetitorCompare::acceptedSlug($request->input('compared_with'));
+            $comparedLine = 'Compared with: '.\App\Support\CompetitorCompare::messageLabel($comparedSlug);
+            if (! str_contains($validated['message'], $comparedLine)) {
+                $validated['message'] = trim($comparedLine.($validated['message'] !== '' ? "\n\n".$validated['message'] : ''));
+            }
+        }
+
         // Empty email is allowed (mobile forms hide the field). DB column is NOT NULL.
         $validated['email'] = trim((string) ($validated['email'] ?? ''));
 
@@ -695,6 +716,10 @@ class ClassicSiteController extends Controller
 
         if ($audienceAnswers !== []) {
             $meta['audience_answers'] = $audienceAnswers;
+        }
+
+        if ($comparedSlug !== null) {
+            $meta['compared_with'] = $comparedSlug;
         }
 
         if ($spam['spam']) {

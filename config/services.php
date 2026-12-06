@@ -235,6 +235,7 @@ return [
         'base_url' => env('SITEMAP_BASE_URL', 'https://www.deluxewindows.com'),
         'excluded_paths' => [
             '/checkout',
+            '/compare',
             '/order-confirmation',
             '/paypal-checkout',
             '/search',

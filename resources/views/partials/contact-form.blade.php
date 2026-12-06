@@ -4,10 +4,13 @@
       We have received your message and will get back to you as soon as possible.
     </div>
   @else
-    <form class="form-3 contact-form-fields" action="{{ route('contact.submit') }}" method="POST" @if(!empty($questions)) data-audience-form @endif>
+    <form class="form-3 contact-form-fields" action="{{ route('contact.submit') }}" method="POST" @if(!empty($questions) && empty($showWindowCount)) data-audience-form @endif @if(!empty($comparedLabel)) data-compared-label="{{ $comparedLabel }}" @endif>
       @csrf
       @if(!empty($formId))
         <input type="hidden" name="form_id" value="{{ $formId }}" />
+      @endif
+      @if(!empty($comparedWith))
+        <input type="hidden" name="compared_with" value="{{ $comparedWith }}" />
       @endif
       <div class="who-ask__contact-grid">
         <div class="input-wrapper">
@@ -30,6 +33,18 @@
             value="{{ old('city') }}" maxlength="100" autocomplete="address-level2" data-clarity-mask="true" />
         </div>
       </div>
+      @if(!empty($showWindowCount))
+        <div class="input-wrapper who-ask__question" data-qty-pick>
+          <label class="who-ask__label" for="compare-window-count">How many windows or doors are you looking to replace?*</label>
+          <select id="compare-window-count" class="input w-input who-ask__select" name="window_count" required>
+            <option value="" disabled selected>Select…</option>
+            @foreach(\App\Models\Lead::WINDOW_COUNTS as $value => $label)
+              <option value="{{ $value }}" @selected(old('window_count') === $value)>{{ $label }}</option>
+            @endforeach
+          </select>
+          @error('window_count')<span class="contact-form-error">{{ $message }}</span>@enderror
+        </div>
+      @endif
       @foreach($questions ?? [] as $index => $question)
         <div class="input-wrapper who-ask__question">
           <label class="who-ask__label" for="audience-q-{{ $index }}">{{ $question['label'] }}</label>

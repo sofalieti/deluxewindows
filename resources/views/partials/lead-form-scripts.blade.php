@@ -187,6 +187,16 @@
         payload.message = payload.Message;
       }
 
+      const comparedWith = firstValue(['compared_with']);
+      if (comparedWith) {
+        payload.compared_with = comparedWith;
+        const comparedLabel = (form.getAttribute('data-compared-label') || '').trim();
+        if (comparedLabel && String(payload.Message || '').indexOf('Compared with:') === -1) {
+          payload.Message = 'Compared with: ' + comparedLabel + (payload.Message ? '\n\n' + payload.Message : '');
+          payload.message = payload.Message;
+        }
+      }
+
       return payload;
     }
 

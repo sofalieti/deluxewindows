@@ -15,6 +15,7 @@ Route::get('/home-concept/{variant}', [ClassicSiteController::class, 'homeConcep
 Route::get('/windows', [ClassicSiteController::class, 'windowsIndex']);
 Route::get('/doors', [ClassicSiteController::class, 'doorsIndex']);
 Route::get('/new-construction', [ClassicSiteController::class, 'newConstruction']);
+Route::get('/compare', [ClassicSiteController::class, 'compare']);
 Route::get('/for/{slug}', [ClassicSiteController::class, 'audience'])
     ->where('slug', '[a-z0-9\-]+');
 Route::get('/referrals', [ReferralController::class, 'landing']);
