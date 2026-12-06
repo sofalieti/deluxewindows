@@ -18,7 +18,11 @@
   $phoneTel = site_phone_tel();
   $cslb = \App\Services\Seo\OrganizationSchema::CSLB_LICENSE;
   $showroom = \App\Services\Seo\OrganizationSchema::showroomAddressLine();
-  $bingOfferPct = bing_offer_percent();
+  $saleHeadlineHtml = app(\App\Services\PromotionControlService::class)->saleHeadlineHtml(
+      includeLead: true,
+      includePromoName: true,
+      includePercent: true,
+  );
 @endphp
 
   <article class="who-page who-page--{{ $audience['slug'] }}">
@@ -68,35 +72,76 @@
             </div>
           </div>
 
-          <aside class="who-hero__brief" aria-label="{{ $audience['hero_brief_title'] }}">
-            <div class="who-hero__brief-kicker">{{ $audience['hero_brief_title'] }}</div>
-            <ul class="who-hero__brief-list">
-              @foreach($audience['hero_brief_items'] as $item)
-                <li>
-                  <span class="who-hero__brief-check" aria-hidden="true">
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.2 8.4 3 3 6.6-6.8"/></svg>
-                  </span>
-                  <div>
-                    <strong>{{ $item['title'] }}</strong>
-                    <span>{{ $item['text'] }}</span>
+          <div class="who-hero__form hero-page" id="estimate">
+            <div class="form-block-2 w-form">
+              <form
+                method="POST"
+                action="{{ route('contact.submit') }}"
+                class="form-3"
+                data-form-id="{{ $audience['form_id'] }}"
+              >
+                @csrf
+                <input type="hidden" name="form_id" value="{{ $audience['form_id'] }}" />
+                <div class="div-block-22">
+                  <div data-estimate-form-promo data-page-promotion="global" class="estimate-form-promo promo-offer-context--form">
+                    {!! $saleHeadlineHtml !!}
                   </div>
-                </li>
-              @endforeach
-            </ul>
-            <div class="who-hero__brief-foot">
-              @if(!empty($audience['show_bing_savings_note']))
-                <p class="who-hero__brief-note">
-                  <strong>{{ $bingOfferPct }}% OFF on 3+ windows or doors</strong> plus flexible financing options confirmed in writing at your measure.
-                </p>
-              @else
-                <p class="who-hero__brief-note">{{ $audience['hero_brief_note'] }}</p>
-              @endif
-              <a href="#contact" class="who-hero__brief-jump">
-                <span>Answer 3 quick questions</span>
-                <span aria-hidden="true">↓</span>
-              </a>
+                </div>
+                <div class="div-block-23">
+                  <div>
+                    <label for="who-hero-name" class="field-label">Full name*</label>
+                    <div class="input-wrapper">
+                      <input class="input icon-left w-input" maxlength="256" name="Name" placeholder="Full name" type="text" id="who-hero-name" autocomplete="name" required value="{{ old('full_name') }}" />
+                      <div class="input-line-icon-wrapper"><div class="filled-icons-font"></div></div>
+                    </div>
+                  </div>
+                  <div class="div-block-29">
+                    <label for="who-hero-email" class="field-label-2">Email*</label>
+                    <div class="input-wrapper">
+                      <input class="input icon-left w-input" maxlength="256" name="Email" placeholder="example@email.com" type="email" id="who-hero-email" autocomplete="email" required value="{{ old('email') }}" />
+                      <div class="input-line-icon-wrapper"><div class="filled-icons-font"></div></div>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="who-hero-phone" class="field-label-3">Phone*</label>
+                    <div class="input-wrapper">
+                      <input class="input icon-left w-input" maxlength="256" name="Phone" placeholder="{{ $phoneDisplay }}" type="tel" id="who-hero-phone" autocomplete="tel" inputmode="tel" required value="{{ old('phone') }}" data-clarity-mask="true" />
+                      <div class="input-line-icon-wrapper"><div class="filled-icons-font"></div></div>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="who-hero-city" class="field-label-4">City</label>
+                    <div class="input-wrapper">
+                      <input class="input icon-left w-input" maxlength="256" name="Subject" placeholder="San Francisco" type="text" id="who-hero-city" autocomplete="address-level2" value="{{ old('city') }}" data-clarity-mask="true" />
+                      <div class="input-line-icon-wrapper">
+                        <img loading="eager" src="/webflow-assets/images/6841ddf8ace3d9d9facb194d_star-icon-property-x-webflow-template.svg" alt="" style="width:18px;height:18px;object-fit:contain;" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-area-wrapper">
+                    <label for="who-hero-message" class="field-label-5">Description</label>
+                    <div class="input-wrapper">
+                      <textarea id="who-hero-message" name="Message" maxlength="5000" placeholder="Write your message here..." required class="text-area icon-left w-input">{{ old('message') }}</textarea>
+                      <div class="text-area-icon-wrapper">
+                        <img loading="eager" src="/webflow-assets/images/6841ddf8ace3d9d9facb192f_lisiting-icon-property-x-webflow-template.svg" alt="" style="width:18px;height:18px;object-fit:contain;" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="primary-button space-between-v1">
+                  <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button bing-hide" value="Request a Free Estimate" />
+                  <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button bing-only" value="Quick Estimate" />
+                </div>
+                @include('partials.hero-form-offer-footer')
+              </form>
+              <div class="w-form-done" tabindex="-1" role="region" aria-label="Estimate form success">
+                <div>Thank you! Your submission has been received!</div>
+              </div>
+              <div class="w-form-fail" tabindex="-1" role="region" aria-label="Estimate form failure">
+                <div>Oops! Something went wrong while submitting the form.</div>
+              </div>
             </div>
-          </aside>
+          </div>
         </div>
       </div>
     </header>

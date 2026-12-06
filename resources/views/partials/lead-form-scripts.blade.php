@@ -705,7 +705,7 @@
               root.style.scrollBehavior = previous;
             }
           }
-          const overlayRoot = field.closest('.div-block-59, .hero-nm, .cmp-hero');
+          const overlayRoot = field.closest('.div-block-59, .hero-nm, .cmp-hero, .who-hero');
           if (!sidebar && !overlayRoot) return;
           const faceRect = face.getBoundingClientRect();
           const menuHeight = menu.getBoundingClientRect().height;
