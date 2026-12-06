@@ -8,9 +8,12 @@
   $phoneDisplay = site_phone_display();
   $phoneTel = site_phone_tel();
   $cslb = \App\Services\Seo\OrganizationSchema::CSLB_LICENSE;
-  $offer = promotion_percent_label();
-  $offerDate = promotion_date('us-short-no-year');
   $quoteQuestion = 'Do you already have a quote from another company?';
+  $saleHeadlineHtml = app(\App\Services\PromotionControlService::class)->saleHeadlineHtml(
+      includeLead: true,
+      includePromoName: true,
+      includePercent: true,
+  );
 @endphp
 
 <article class="cmp">
@@ -40,21 +43,86 @@
           </ul>
         </div>
 
-        <div class="cmp-form-card" id="estimate">
-          <h2 class="cmp-form-card__title">Get a Free Side-by-Side Estimate</h2>
-          <p class="cmp-offer">{{ $offer }} — limited time. Offer expires <strong>{{ $offerDate }}</strong></p>
-          @include('partials.contact-form', [
-            'formId' => 'compare',
-            'showWindowCount' => true,
-            'comparedWith' => $compare['slug'],
-            'comparedLabel' => \App\Support\CompetitorCompare::messageLabel($compare['slug']),
-            'submitLabel' => 'Request a Free Estimate',
-            'questions' => [[
-              'label' => $quoteQuestion,
-              'options' => ['Yes', 'Not yet'],
-            ]],
-          ])
-          <p class="cmp-fine">{{ $compare['fine_print'] }}</p>
+        <div class="inner-container _660px _100-tablet hero-page" id="estimate">
+          <div class="form-block-2 w-form">
+            <form
+              method="POST"
+              action="{{ route('contact.submit') }}"
+              class="form-3"
+              data-compared-label="{{ \App\Support\CompetitorCompare::messageLabel($compare['slug']) }}"
+            >
+              @csrf
+              <input type="hidden" name="form_id" value="compare" />
+              <input type="hidden" name="compared_with" value="{{ $compare['slug'] }}" />
+              <div class="div-block-22">
+                <div data-estimate-form-promo data-page-promotion="global" class="estimate-form-promo promo-offer-context--form">
+                  {!! $saleHeadlineHtml !!}
+                </div>
+              </div>
+              <div class="div-block-23">
+                <div>
+                  <label for="compare-name" class="field-label">Full name*</label>
+                  <div class="input-wrapper">
+                    <input class="input icon-left w-input" maxlength="256" name="Name" placeholder="Full name" type="text" id="compare-name" autocomplete="name" required value="{{ old('full_name') }}" />
+                    <div class="input-line-icon-wrapper"><div class="filled-icons-font"></div></div>
+                  </div>
+                </div>
+                <div class="div-block-29">
+                  <label for="compare-email" class="field-label-2">Email*</label>
+                  <div class="input-wrapper">
+                    <input class="input icon-left w-input" maxlength="256" name="Email" placeholder="example@email.com" type="email" id="compare-email" autocomplete="email" required value="{{ old('email') }}" />
+                    <div class="input-line-icon-wrapper"><div class="filled-icons-font"></div></div>
+                  </div>
+                </div>
+                <div>
+                  <label for="compare-phone" class="field-label-3">Phone*</label>
+                  <div class="input-wrapper">
+                    <input class="input icon-left w-input" maxlength="256" name="Phone" placeholder="{{ $phoneDisplay }}" type="tel" id="compare-phone" autocomplete="tel" inputmode="tel" required value="{{ old('phone') }}" data-clarity-mask="true" />
+                    <div class="input-line-icon-wrapper"><div class="filled-icons-font"></div></div>
+                  </div>
+                </div>
+                <div>
+                  <label for="compare-city" class="field-label-4">City</label>
+                  <div class="input-wrapper">
+                    <input class="input icon-left w-input" maxlength="256" name="Subject" placeholder="San Francisco" type="text" id="compare-city" autocomplete="address-level2" value="{{ old('city') }}" data-clarity-mask="true" />
+                    <div class="input-line-icon-wrapper">
+                      <img loading="eager" src="/webflow-assets/images/6841ddf8ace3d9d9facb194d_star-icon-property-x-webflow-template.svg" alt="" style="width:18px;height:18px;object-fit:contain;" />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label for="compare-quote" class="field-label">{{ $quoteQuestion }}*</label>
+                  <div class="input-wrapper">
+                    <select id="compare-quote" class="input w-input" name="audience_answers[0][answer]" data-audience-question="{{ $quoteQuestion }}" required>
+                      <option value="" disabled @selected(old('audience_answers.0.answer') === null)>Select…</option>
+                      <option value="Yes" @selected(old('audience_answers.0.answer') === 'Yes')>Yes</option>
+                      <option value="Not yet" @selected(old('audience_answers.0.answer') === 'Not yet')>Not yet</option>
+                    </select>
+                  </div>
+                  <input type="hidden" name="audience_answers[0][question]" value="{{ $quoteQuestion }}" />
+                </div>
+                <div class="text-area-wrapper">
+                  <label for="compare-message" class="field-label-5">Description</label>
+                  <div class="input-wrapper">
+                    <textarea id="compare-message" name="Message" maxlength="5000" placeholder="Write your message here..." class="text-area icon-left w-input">{{ old('message') }}</textarea>
+                    <div class="text-area-icon-wrapper">
+                      <img loading="eager" src="/webflow-assets/images/6841ddf8ace3d9d9facb192f_lisiting-icon-property-x-webflow-template.svg" alt="" style="width:18px;height:18px;object-fit:contain;" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="primary-button space-between-v1">
+                <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button" value="Request a Free Estimate" />
+              </div>
+              @include('partials.hero-form-offer-footer')
+            </form>
+            <div class="w-form-done" tabindex="-1" role="region" aria-label="Compare form success">
+              <div>Thank you! Your submission has been received!</div>
+            </div>
+            <div class="w-form-fail" tabindex="-1" role="region" aria-label="Compare form failure">
+              <div>Oops! Something went wrong while submitting the form.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -19,7 +19,9 @@ test('the generic compare page hides competitor names and stays out of search', 
         ->toContain('Ask any other installer')
         ->toContain('name="compared_with" value="generic"')
         ->toContain('name="form_id" value="compare"')
-        ->toContain('How many windows or doors are you looking to replace?')
+        ->toContain('class="form-block-2 w-form"')
+        ->toContain('class="field-label"')
+        ->toContain('class="inside-input-button text-light w-button"')
         ->toContain('Do you already have a quote from another company?')
         ->not->toContain('Comparing Deluxe Windows and Bay Area Window Pros?')
         ->not->toContain('is a trademark of its owner');

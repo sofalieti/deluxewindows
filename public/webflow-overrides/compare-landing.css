@@ -99,15 +99,22 @@ body.compare-page .mobile-sticky-cta {
   font-size: 13px;
 }
 
-.cmp-form-card {
-  padding: 28px;
-  border-radius: 16px;
-  background: #fff;
-  color: #14161c;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+.cmp-hero .inner-container._660px {
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
-.cmp-form-card__title,
+.cmp-hero .form-block-2 {
+  margin-bottom: 0;
+}
+
+.cmp-hero .form-block-2 select.input {
+  width: 100%;
+  background: #fafafb;
+  border: 1px solid #a4a6b0;
+}
+
 .cmp-h2,
 .cmp-band__title,
 .cmp-final h2 {
@@ -117,43 +124,16 @@ body.compare-page .mobile-sticky-cta {
   line-height: 1.15;
 }
 
-.cmp-form-card__title {
-  font-size: 22px;
-  text-align: center;
-}
-
-.cmp-offer,
-.cmp-fine,
 .cmp-note,
 .cmp-intro {
   color: #5c6b7a;
 }
 
-.cmp-offer {
-  margin: 0 0 8px;
-  text-align: center;
-  font-size: 15px;
-}
-
-.cmp-fine,
 .cmp-note,
 .cmp-disclaimer {
   margin: 12px 0 0;
   font-size: 13px;
   text-align: center;
-}
-
-.cmp-form-card .who-ask__label {
-  display: block;
-  margin: 12px 0 6px;
-  color: #14161c;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.cmp-form-card .contact-form-submit {
-  width: 100%;
-  margin-top: 16px;
 }
 
 .cmp-section {
@@ -442,10 +422,6 @@ body.compare-page .mobile-sticky-cta {
 }
 
 @media (max-width: 560px) {
-  .cmp-form-card {
-    padding: 20px;
-  }
-
   .cmp-table {
     font-size: 15px;
   }
