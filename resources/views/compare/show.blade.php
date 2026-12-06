@@ -90,7 +90,7 @@
                     </div>
                   </div>
                 </div>
-                <div>
+                <div class="cmp-quote-field">
                   <label for="compare-quote" class="field-label">{{ $quoteQuestion }}*</label>
                   <div class="input-wrapper">
                     <select id="compare-quote" class="input w-input" name="audience_answers[0][answer]" data-audience-question="{{ $quoteQuestion }}" required>

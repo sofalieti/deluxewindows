@@ -109,8 +109,23 @@ body.compare-page .mobile-sticky-cta {
   margin-bottom: 0;
 }
 
-.cmp-hero .form-block-2 select.input {
+.cmp-hero .div-block-23 > .cmp-quote-field,
+.cmp-hero .div-block-23 > .text-area-wrapper {
+  grid-column: 1 / -1;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+}
+
+.cmp-hero .form-block-2 select.input,
+.cmp-hero .div-block-23 > .text-area-wrapper .text-area {
   width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.cmp-hero .form-block-2 select.input {
   background: #fafafb;
   border: 1px solid #a4a6b0;
 }
