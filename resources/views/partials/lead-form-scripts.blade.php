@@ -705,7 +705,7 @@
               root.style.scrollBehavior = previous;
             }
           }
-          const overlayRoot = field.closest('.div-block-59, .hero-nm');
+          const overlayRoot = field.closest('.div-block-59, .hero-nm, .cmp-hero');
           if (!sidebar && !overlayRoot) return;
           const faceRect = face.getBoundingClientRect();
           const menuHeight = menu.getBoundingClientRect().height;
@@ -780,6 +780,50 @@
       document.addEventListener('click', function (event) {
         if (!field.contains(event.target)) setOpen(false);
       });
+
+      if (select.value) {
+        const chosen = options.filter(function (item) { return item.dataset.value === select.value; })[0];
+        if (chosen) {
+          valueEl.textContent = chosen.dataset.label;
+          if (QTY_DEAL_VALUES.indexOf(select.value) !== -1) valueEl.appendChild(dealBadge());
+          face.classList.add('has-value');
+          chosen.setAttribute('aria-selected', 'true');
+        }
+      }
+    }
+
+    function mountStyledMenu(select) {
+      if (!(select instanceof HTMLSelectElement) || select.dataset.styledMenuReady === '1') return;
+      const field = select.closest('.qty-pick');
+      if (!field || field.querySelector('.qty-pick__face')) return;
+      select.classList.add('qty-pick__select');
+      select.setAttribute('aria-hidden', 'true');
+      select.tabIndex = -1;
+      select.removeAttribute('required');
+      const label = field.querySelector('label');
+      const question = select.getAttribute('data-audience-question') || (label ? label.textContent : 'Select');
+      bindQtyMenu(field, select, String(question || 'Select').trim());
+      select.dataset.styledMenuReady = '1';
+      select.addEventListener('change', function () {
+        field.classList.remove('is-invalid');
+      });
+    }
+
+    function selectedStyledMenu(form) {
+      const selects = form.querySelectorAll('select[data-styled-menu]');
+      for (let i = 0; i < selects.length; i += 1) {
+        const select = selects[i];
+        const box = select.closest('.qty-pick');
+        if (String(select.value || '').trim()) {
+          if (box) box.classList.remove('is-invalid');
+          continue;
+        }
+        if (box) box.classList.add('is-invalid');
+        const face = box && box.querySelector('.qty-pick__face');
+        if (face) face.focus();
+        return false;
+      }
+      return true;
     }
 
     function selectedWindowCount(form) {
@@ -957,7 +1001,7 @@
 
     async function submitLead(form) {
       const submitBtn = form.querySelector('input[type="submit"], button[type="submit"]');
-      if (!selectedWindowCount(form)) {
+      if (!selectedWindowCount(form) || !selectedStyledMenu(form)) {
         form.dataset.laravelLeadSubmitting = '0';
         return;
       }
@@ -1018,6 +1062,7 @@
       if (form.matches('[data-no-lead]') || form.matches('[data-bing-phone-contact-form]')) return;
       if (isLeadForm(form)) {
         mountWindowCount(form);
+        form.querySelectorAll('select[data-styled-menu]').forEach(mountStyledMenu);
       }
     });
 

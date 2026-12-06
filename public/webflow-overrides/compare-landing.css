@@ -107,6 +107,41 @@ body.compare-page .mobile-sticky-cta {
 
 .cmp-hero .form-block-2 {
   margin-bottom: 0;
+  overflow: visible;
+}
+
+.cmp-hero .form-3,
+.cmp-hero .div-block-23,
+.cmp-hero .qty-pick__shell {
+  overflow: visible;
+}
+
+.cmp-hero .qty-pick.is-open {
+  position: relative;
+  z-index: 30;
+}
+
+.cmp-hero .qty-pick__menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px);
+  z-index: 40;
+  margin: 0;
+  box-shadow: 0 12px 24px rgba(20, 22, 28, 0.12);
+}
+
+.cmp-hero .qty-pick__menu.is-drop-up {
+  top: auto;
+  bottom: calc(100% - 1px);
+  border-top-width: 1px;
+  border-bottom-width: 0;
+  border-radius: var(--qty-radius) var(--qty-radius) 0 0;
+  box-shadow: 0 -8px 24px rgba(20, 22, 28, 0.12);
+}
+
+.cmp-hero .qty-pick.is-open:has(.qty-pick__menu.is-drop-up) button.qty-pick__face {
+  border-radius: 0 0 var(--qty-radius) var(--qty-radius);
 }
 
 .cmp-hero .div-block-23 > .cmp-quote-field,

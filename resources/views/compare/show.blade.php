@@ -90,10 +90,10 @@
                     </div>
                   </div>
                 </div>
-                <div class="cmp-quote-field">
+                <div class="cmp-quote-field qty-pick">
                   <label for="compare-quote" class="field-label">{{ $quoteQuestion }}*</label>
                   <div class="input-wrapper">
-                    <select id="compare-quote" class="input w-input" name="audience_answers[0][answer]" data-audience-question="{{ $quoteQuestion }}" required>
+                    <select id="compare-quote" class="qty-pick__select" name="audience_answers[0][answer]" data-audience-question="{{ $quoteQuestion }}" data-styled-menu>
                       <option value="" disabled @selected(old('audience_answers.0.answer') === null)>Select…</option>
                       <option value="Yes" @selected(old('audience_answers.0.answer') === 'Yes')>Yes</option>
                       <option value="Not yet" @selected(old('audience_answers.0.answer') === 'Not yet')>Not yet</option>
