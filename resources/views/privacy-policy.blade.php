@@ -68,6 +68,7 @@
               If you opt in to SMS, messaging frequency may vary and message and data rates may apply.
               Reply STOP to opt out, or text HELP for help. The full terms are at
               <a href="https://www.deluxewindows.com/terms#sms">https://www.deluxewindows.com/terms#sms</a>.
+              SMS opt-in data and consent are not shared with third parties or affiliates.
             </p>
 
             <h2 id="cookies">3. Cookies, Analytics, and Advertising</h2>
@@ -101,6 +102,10 @@
               <li><strong>Professional advisors</strong> and authorities when required by law or to protect legal rights</li>
               <li><strong>Business transfers</strong> in connection with a merger, acquisition, financing, or sale of assets</li>
             </ul>
+            <p>
+              SMS opt-in data and consent are not shared with third parties or affiliates. The categories above
+              do not include text-message opt-in data or consent.
+            </p>
             <p>
               We do not sell personal information for money. Under California law, some advertising or analytics
               disclosures may be considered a “sale” or “sharing” of personal information for cross-context
