@@ -23,7 +23,7 @@
       <section class="section pd-120px">
         <div class="w-layout-blockcontainer container-default w-container">
           <div class="card template-pages---text-card legal-page">
-            <p class="legal-page__updated"><strong>Effective date:</strong> July 24, 2026</p>
+            <p class="legal-page__updated"><strong>Effective date:</strong> December 7, 2026</p>
             <p class="legal-page__intro">
               These Terms of Use (“Terms”) govern your access to and use of the website
               <a href="https://deluxewindows.com">deluxewindows.com</a> (the “Site”) operated by
@@ -133,7 +133,25 @@
               <a href="/privacy-policy">Privacy Policy</a>, which is incorporated into these Terms by reference.
             </p>
 
-            <h2 id="governing-law">12. Governing Law and Disputes</h2>
+            <h2 id="sms">12. SMS Terms of Service</h2>
+            <p>
+              By opting into SMS from a web form or other medium, you are agreeing to receive SMS messages from
+              Deluxe Windows, Inc. This includes SMS messages for conversations with our team, appointment
+              reminders, estimate and project updates, and account notifications.
+            </p>
+            <ul>
+              <li>Messaging frequency may vary.</li>
+              <li>Message and data rates may apply.</li>
+              <li>To opt out at any time, text STOP.</li>
+              <li>For assistance, text HELP or visit our website at <a href="https://www.deluxewindows.com">deluxewindows.com</a>.</li>
+              <li>Visit <a href="https://www.deluxewindows.com/privacy-policy">https://www.deluxewindows.com/privacy-policy</a> for our privacy policy.</li>
+              <li>For questions about these Terms of Service, email <a href="mailto:info@deluxewindows.com">info@deluxewindows.com</a>.</li>
+            </ul>
+            <p>
+              Message HELP for help. Reply STOP to any message to opt out.
+            </p>
+
+            <h2 id="governing-law">13. Governing Law and Disputes</h2>
             <p>
               These Terms are governed by the laws of the State of California, without regard to conflict-of-law
               rules. Except where prohibited by law, you agree that exclusive venue for disputes arising out of
@@ -145,21 +163,21 @@
               terms in your written contract with Deluxe Windows control for that engagement.
             </p>
 
-            <h2 id="changes">13. Changes</h2>
+            <h2 id="changes">14. Changes</h2>
             <p>
               We may update these Terms at any time by posting a revised version on the Site with an updated
               effective date. Your continued use of the Site after changes become effective constitutes
               acceptance of the revised Terms.
             </p>
 
-            <h2 id="misc">14. Miscellaneous</h2>
+            <h2 id="misc">15. Miscellaneous</h2>
             <p>
               If any provision of these Terms is found unenforceable, the remaining provisions will remain in
               effect. Our failure to enforce a provision is not a waiver. These Terms are the entire agreement
               between you and Deluxe Windows regarding the Site and supersede prior agreements on that subject.
             </p>
 
-            <h2 id="contact">15. Contact</h2>
+            <h2 id="contact">16. Contact</h2>
             <ul>
               <li><strong>Deluxe Windows, Inc.</strong></li>
               <li>Email: <a href="mailto:info@deluxewindows.com">info@deluxewindows.com</a></li>

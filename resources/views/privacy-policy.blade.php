@@ -23,7 +23,7 @@
       <section class="section pd-120px">
         <div class="w-layout-blockcontainer container-default w-container">
           <div class="card template-pages---text-card legal-page">
-            <p class="legal-page__updated"><strong>Effective date:</strong> July 24, 2026</p>
+            <p class="legal-page__updated"><strong>Effective date:</strong> December 7, 2026</p>
             <p class="legal-page__intro">
               This Privacy Policy describes how Deluxe Windows, Inc. (“Deluxe Windows,” “we,” “us,” or “our”)
               collects, uses, discloses, and protects personal information when you visit
@@ -62,7 +62,13 @@
               <li>Operate, maintain, secure, and improve the Site</li>
               <li>Measure marketing performance and understand how visitors use the Site</li>
               <li>Comply with law, enforce our terms, and protect our rights and customers</li>
+              <li>Send text messages you opt into, as described in our <a href="/terms#sms">SMS Terms of Service</a></li>
             </ul>
+            <p>
+              If you opt in to SMS, messaging frequency may vary and message and data rates may apply.
+              Reply STOP to opt out, or text HELP for help. The full terms are at
+              <a href="https://www.deluxewindows.com/terms#sms">https://www.deluxewindows.com/terms#sms</a>.
+            </p>
 
             <h2 id="cookies">3. Cookies, Analytics, and Advertising</h2>
             <p>
