@@ -150,6 +150,15 @@
     <section class="who-trust" aria-label="Deluxe Windows credentials">
       <div class="w-layout-blockcontainer container-default w-container">
         <div class="who-trust__grid">
+          <div class="who-trust__item who-trust__item--license">
+            <span class="who-trust__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <div>
+              <strong>CA Lic. #{{ $cslb }}</strong>
+              <span>Licensed, bonded &amp; insured</span>
+            </div>
+          </div>
           <div class="who-trust__item">
             <span class="who-trust__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -157,15 +166,6 @@
             <div>
               <strong>30+ Years in the Bay Area</strong>
               <span>5,000+ completed installations</span>
-            </div>
-          </div>
-          <div class="who-trust__item">
-            <span class="who-trust__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
-            </span>
-            <div>
-              <strong>CA Lic. #{{ $cslb }}</strong>
-              <span>Licensed, bonded &amp; insured</span>
             </div>
           </div>
           <div class="who-trust__item">

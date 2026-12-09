@@ -13,16 +13,20 @@ test('home keeps the regular copy and adds the Bing-only offer behind html.dw-bi
         ->toContain('40% OFF applies to projects with 3+ windows or doors')
         ->not->toContain('bing-offer-steps')
         ->not->toContain('Get 40% OFF the whole project')
-        ->toContain('hero-brands--bing bing-only')
+        ->not->toContain('hero-brands--bing')
+        ->not->toContain('3+ get 40% OFF')
+        ->not->toContain('qty-pick__deal')
+        ->toContain('div-block-51')
         ->toContain('class="bing-only ms-home-hero"')
         ->toContain('Window and door replacement in the Bay Area with professional installation.')
         ->toContain('Free in-home measure and a written estimate.')
         ->toContain('Quick Estimate')
         ->toContain('CA Lic. #695262')
-        ->toContain('class="div-block-65 bing-only"')
+        ->toContain('trust-badge--license')
+        ->toContain('class="bing-only ms-home-hero"')
         ->not->toContain('ms-home-hero__cert')
         ->toContain('data-ms-review-slot')
-        ->toContain("badge.className = 'qty-pick__deal bing-only'");
+        ->not->toContain("badge.className = 'qty-pick__deal bing-only'");
 });
 
 test('a Google click always wins over a stored Bing click', function () {

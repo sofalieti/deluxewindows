@@ -363,7 +363,6 @@
                       'msHeroTitle' => $heroHeadlineText,
                       'msHeroPromise' => $heroMiniDescription,
                       'msHeroHeading' => 'h2',
-                      'msHeroBrands' => !empty($msHeroBrands),
                     ])
                     @else
                     <div class="bing-hide">
@@ -377,18 +376,15 @@
                     @if(!empty($heroBrandsOverlay))
                       {{-- Home ?new-brands=true: white brand logos marquee right under the headline (desktop). --}}
                       @include('partials.hero-brands', ['heroBrandsPlacement' => 'desktop'])
-                    @elseif(!empty($heroBrandsForBing))
-                      @include('partials.hero-brands', ['heroBrandsPlacement' => 'desktop', 'heroBrandsBing' => true])
                     @endif
                     <div class="hero-mobile-promo-slot hero-mobile-promo-slot--mobile">
                       @include('partials.hero-mobile-promo', [
                         'buttonLabel' => 'Request a Free Estimate',
                         'showBrands' => !empty($heroBrandsOverlay),
-                        'showBingBrands' => empty($heroBrandsOverlay) && !empty($heroBrandsForBing),
                       ])
                     </div>
                     </div>
-                    @include('partials.bing-home-hero', ['msHeroBrands' => true])
+                    @include('partials.bing-home-hero')
                     @endif
                   </div>
                 </div>

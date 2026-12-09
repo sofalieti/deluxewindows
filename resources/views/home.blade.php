@@ -1061,10 +1061,8 @@
 
 @section('content')
     {{-- ?new-brands=true: white brand logos inside the top of the hero instead of the strip below. --}}
-    {{-- Bing visitors always get the in-hero logos instead of the strip. --}}
     @include('partials.hero', [
       'heroBrandsOverlay' => home_brands_is_new(),
-      'heroBrandsForBing' => ! home_brands_is_new(),
     ])
 
     @include('partials.trust-badges', ['trustReviewBadgeBingHide' => true])
@@ -1072,9 +1070,7 @@
     @include('partials.who-are-you')
 
     @unless(home_brands_is_new())
-      <div class="bing-hide">
-        @include('partials.brands')
-      </div>
+      @include('partials.brands')
     @endunless
 
     @include('partials.windows', ['homeWindows' => $homeWindows])

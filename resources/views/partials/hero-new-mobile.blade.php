@@ -69,8 +69,6 @@
   @if(!empty($heroBrandsOverlay))
     {{-- Home ?new-brands=true: brand logos under the call button (dark on this white hero). --}}
     @include('partials.hero-brands', ['heroBrandsPlacement' => 'nm'])
-  @elseif(!empty($heroBrandsForBing))
-    @include('partials.hero-brands', ['heroBrandsPlacement' => 'nm', 'heroBrandsBing' => true])
   @endif
 
   <div class="hero-nm__facts">

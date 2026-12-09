@@ -586,26 +586,10 @@
       }
 
       field.dataset.qtyPick = '1';
-      const fieldLabel = field.querySelector('label');
-      if (fieldLabel) {
-        const bingHint = document.createElement('span');
-        bingHint.className = 'qty-pick__bing-hint bing-only';
-        bingHint.textContent = '3+ get 40% OFF';
-        fieldLabel.appendChild(bingHint);
-      }
       bindQtyMenu(field, select, question);
       select.addEventListener('change', function () {
         field.classList.remove('is-invalid');
       });
-    }
-
-    const QTY_DEAL_VALUES = ['3-5', '6-10', '11plus'];
-
-    function dealBadge() {
-      const badge = document.createElement('span');
-      badge.className = 'qty-pick__deal bing-only';
-      badge.textContent = '40% OFF';
-      return badge;
     }
 
     function bindQtyMenu(field, select, question) {
@@ -642,9 +626,6 @@
         item.dataset.value = option.value;
         item.dataset.label = option.textContent;
         item.appendChild(document.createTextNode(option.textContent));
-        if (QTY_DEAL_VALUES.indexOf(option.value) !== -1) {
-          item.appendChild(dealBadge());
-        }
         item.tabIndex = -1;
         options.push(item);
         menu.appendChild(item);
@@ -724,9 +705,6 @@
         select.value = value;
         const chosen = options.filter(function (item) { return item.dataset.value === value; })[0];
         valueEl.textContent = chosen ? chosen.dataset.label : 'Select…';
-        if (chosen && QTY_DEAL_VALUES.indexOf(value) !== -1) {
-          valueEl.appendChild(dealBadge());
-        }
         face.classList.toggle('has-value', !!value);
         options.forEach(function (item) {
           item.setAttribute('aria-selected', item.dataset.value === value ? 'true' : 'false');
@@ -785,7 +763,6 @@
         const chosen = options.filter(function (item) { return item.dataset.value === select.value; })[0];
         if (chosen) {
           valueEl.textContent = chosen.dataset.label;
-          if (QTY_DEAL_VALUES.indexOf(select.value) !== -1) valueEl.appendChild(dealBadge());
           face.classList.add('has-value');
           chosen.setAttribute('aria-selected', 'true');
         }

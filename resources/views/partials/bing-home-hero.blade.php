@@ -28,7 +28,4 @@
   <div class="ms-home-hero__proof">
     <div class="ms-home-hero__badge" data-ms-review-slot></div>
   </div>
-  @if(!empty($msHeroBrands))
-    @include('partials.hero-brands', ['heroBrandsPlacement' => 'desktop', 'heroBrandsBing' => true])
-  @endif
 </section>

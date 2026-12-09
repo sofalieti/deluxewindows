@@ -292,6 +292,10 @@ html.dw-bing .bing-hide {
   text-align: left !important;
 }
 
+html.dw-bing #trustBadgesBar.trust-badges-bar {
+  background: #0f4d89;
+}
+
 html.dw-bing #trustBadgesBar.trust-badges-bar .text-block-46 {
   display: none !important;
 }
@@ -299,24 +303,70 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .text-block-46 {
 html.dw-bing #trustBadgesBar.trust-badges-bar .grid.grid-543 {
   align-items: stretch;
   justify-items: stretch !important;
-  gap: 10px;
+  gap: 1px;
+  padding-top: 0;
+  padding-bottom: 0;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
   width: 100% !important;
   height: 100%;
   min-height: 84px;
   margin: 0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #0d6399;
+  padding: 16px 18px;
+  border-radius: 0;
+  background: #0f4d89 !important;
   box-sizing: border-box;
+}
+
+html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.11);
+  color: #9fd4ff;
+}
+
+html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge--license .trust-badge-icon {
+  background: #e8b04a;
+  color: #fff;
 }
 
 html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 .text-block-47 {
   display: block !important;
-  text-align: center;
+  text-align: left;
   text-wrap: balance;
+}
+
+html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge__title {
+  display: block;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge__sub {
+  display: block;
+  margin-top: 2px;
+  color: rgba(229, 239, 250, 0.82);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
 }
 
 @media (max-width: 991px) {
@@ -330,7 +380,7 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 .text-block-47 {
   html.dw-bing #trustBadgesBar.trust-badges-bar .grid.grid-543 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     grid-template-rows: repeat(2, minmax(68px, 1fr)) !important;
-    gap: 0 !important;
+    gap: 1px !important;
     padding: 0 !important;
     height: 100%;
   }
@@ -356,44 +406,16 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 .text-block-47 {
   }
 
   html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 {
-    display: flex !important;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100% !important;
-    height: 100%;
-    min-height: 68px;
-    margin: 0;
-    padding: 10px 12px;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 72px;
+    padding: 14px 14px;
     border-radius: 0 !important;
-    text-align: left;
-  }
-
-  html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge-icon {
-    flex: none;
-    align-self: center;
   }
 
   html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 .text-block-47 {
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     text-align: left !important;
-  }
-
-  html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:nth-child(2) {
-    background: #0c5888 !important;
-  }
-
-  html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:nth-child(3) {
-    background: #0d6399 !important;
-  }
-
-  html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:nth-child(4) {
-    background: #0e6ca6 !important;
-  }
-
-  html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:nth-child(5) {
-    background: #1076b2 !important;
   }
 }
 
