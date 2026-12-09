@@ -83,6 +83,22 @@ jobs:
                 mv "$f" "$f.pre-deploy.bak"
               fi
             done
+            # A hand edit on the server blocks the pull when main changes that same file.
+            # Stash only the overlap. Other server-only edits stay in the working tree.
+            overlap_list=$(mktemp)
+            stash_list=$(mktemp)
+            git diff --name-only --diff-filter=MD HEAD origin/main > "$overlap_list"
+            : > "$stash_list"
+            while IFS= read -r f; do
+              [ -n "$f" ] || continue
+              if ! git diff --quiet -- "$f"; then
+                printf '%s\n' "$f" >> "$stash_list"
+              fi
+            done < "$overlap_list"
+            if [ -s "$stash_list" ]; then
+              git stash push -m "deploy-overlap $(date -u +%Y%m%dT%H%M%SZ)" -- $(cat "$stash_list")
+            fi
+            rm -f "$overlap_list" "$stash_list"
             git pull --ff-only origin main
             PHP_BIN=/usr/bin/php8.3
             if [ ! -x "$PHP_BIN" ]; then
