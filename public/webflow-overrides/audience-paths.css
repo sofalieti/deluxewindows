@@ -10,6 +10,26 @@ html.dw-who-top #who-paths-foot:not(.is-at-top) {
   display: none;
 }
 
+/* Resources menu: Who We Serve sits between service areas and the promo. */
+@media (min-width: 992px) {
+  .header-wrapper-2 .w-layout-grid.dropdown-link-column.v4.dropdown-who-menu {
+    grid-template-columns: max-content max-content max-content minmax(240px, 1fr);
+    column-gap: 48px;
+  }
+}
+
+.mobile-header-shell .nav-who-label {
+  display: block;
+  margin-top: 8px;
+  padding: 14px 20px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: #6b7c8d;
+}
+
 .who-paths__lede {
   max-width: 640px;
   margin: 8px auto 28px;

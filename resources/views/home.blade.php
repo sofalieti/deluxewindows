@@ -1067,11 +1067,11 @@
 
     @include('partials.trust-badges', ['trustReviewBadgeBingHide' => true])
 
-    <div id="who-paths-top"></div>
-
     @unless(home_brands_is_new())
       @include('partials.brands')
     @endunless
+
+    <div id="who-paths-top"></div>
 
     @include('partials.windows', ['homeWindows' => $homeWindows])
 

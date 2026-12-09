@@ -16,10 +16,16 @@ test('the homepage project chooser is shown to everyone', function () {
         ->toContain('href="/for/property-managers"')
         ->toContain('href="/for/designers-architects"')
         ->toContain('href="/for/builders"')
+        ->toContain('Who We Serve')
+        ->toContain('dropdown-who-menu')
         ->toContain('Write your own')
         ->toContain('data-open-who-own')
         ->toContain('Who: Write your own')
         ->toContain('class="bing-hide"');
+
+    $brands = strpos($html, 'class="brand-strip');
+    $chooserTop = strpos($html, 'id="who-paths-top"');
+    expect($brands)->toBeInt()->toBeLessThan($chooserTop);
 
     $script = file_get_contents(public_path('webflow-overrides/site-custom.js'));
     expect($script)

@@ -696,7 +696,7 @@
                               transform-style: preserve-3d;
                             "
                           >
-                            <div class="w-layout-grid grid-2-columns-2 dropdown-link-column v4">
+                            <div class="w-layout-grid grid-2-columns-2 dropdown-link-column v4 dropdown-who-menu">
                               <div id="w-node-_632206d9-3c73-e5be-be34-15992c2e83f6-2c2e830e">
                                 <div class="w-layout-grid grid-1-column-2 dropdown-link-column">
                                   <a
@@ -827,6 +827,14 @@
                                       </div>
                                     </div>
                                   </div>
+                                </div>
+                              </div>
+                              <div>
+                                <div class="w-layout-grid grid-1-column-2 dropdown-link-column">
+                                  <a href="/#who-paths" class="dropdown-link-2 dropdown-link-title" tabindex="0">Who We Serve</a>
+                                  @foreach(\App\Support\AudiencePaths::all() as $audience)
+                                    <a href="{{ \App\Support\AudiencePaths::url($audience['slug']) }}" class="dropdown-link-2" tabindex="0">{{ $audience['title'] }}</a>
+                                  @endforeach
                                 </div>
                               </div>
                               <div
@@ -1324,7 +1332,15 @@
                             class="nav-dropdown-link-5 w-dropdown-link"
                             tabindex="0"
                             >Testimonials</a
-                          >
+                          ><div class="nav-who-label">Who We Serve</div>
+                          @foreach(\App\Support\AudiencePaths::all() as $audience)
+                            <a
+                              href="{{ \App\Support\AudiencePaths::url($audience['slug']) }}"
+                              class="nav-dropdown-link-5 w-dropdown-link"
+                              tabindex="0"
+                              >{{ $audience['title'] }}</a
+                            >
+                          @endforeach
                         </nav>
                       </div>
                     </li>
