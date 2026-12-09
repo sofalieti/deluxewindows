@@ -293,7 +293,8 @@ html.dw-bing .bing-hide {
 }
 
 html.dw-bing #trustBadgesBar.trust-badges-bar {
-  background: #0f4d89;
+  background-color: #0f4d89 !important;
+  background-image: none !important;
 }
 
 html.dw-bing #trustBadgesBar.trust-badges-bar .text-block-46 {
@@ -303,10 +304,10 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .text-block-46 {
 html.dw-bing #trustBadgesBar.trust-badges-bar .grid.grid-543 {
   align-items: stretch;
   justify-items: stretch !important;
-  gap: 1px;
+  gap: 0;
   padding-top: 0;
   padding-bottom: 0;
-  background: rgba(255, 255, 255, 0.14);
+  background: none;
 }
 
 html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 {
@@ -321,8 +322,13 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 {
   margin: 0;
   padding: 16px 18px;
   border-radius: 0;
-  background: #0f4d89 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.13);
+  background: none !important;
   box-sizing: border-box;
+}
+
+html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:last-child {
+  border-right: 0;
 }
 
 html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge-icon {
@@ -380,9 +386,10 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge__sub {
   html.dw-bing #trustBadgesBar.trust-badges-bar .grid.grid-543 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     grid-template-rows: repeat(2, minmax(68px, 1fr)) !important;
-    gap: 1px !important;
+    gap: 0 !important;
     padding: 0 !important;
     height: 100%;
+    background: none;
   }
 
   html.dw-bing #trustBadgesBar.trust-badges-bar .grid.grid-543:has(> .ms-review-cell:not(.bing-hide)) {
@@ -410,7 +417,18 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge__sub {
     gap: 12px;
     min-height: 72px;
     padding: 14px 14px;
+    border-right: 1px solid rgba(255, 255, 255, 0.13);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 0 !important;
+    background: none !important;
+  }
+
+  html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:nth-child(odd) {
+    border-right: 0;
+  }
+
+  html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:nth-last-child(-n + 2) {
+    border-bottom: 0;
   }
 
   html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 .text-block-47 {
