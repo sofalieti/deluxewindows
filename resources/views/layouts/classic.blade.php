@@ -14,8 +14,8 @@
     @include('partials.bing-audience-head')
     <style>
       .div-block-61[style*="--dw-hero"]{background-image:var(--dw-hero);background-position:center center;background-size:cover;background-repeat:no-repeat}
-      @media (max-width:991px){html.dw-bing .div-block-61[style*="--dw-family-hero-m"]{background-image:var(--dw-family-hero-m)!important}}
-      @media (min-width:992px){html.dw-bing .div-block-61[style*="--dw-family-hero"]{background-image:var(--dw-family-hero)!important}}
+      @media (max-width:991px){.div-block-61[style*="--dw-family-hero-m"]{background-image:var(--dw-family-hero-m)!important}}
+      @media (min-width:992px){.div-block-61[style*="--dw-family-hero-b"]{background-image:var(--dw-family-hero)!important}}
     </style>
     <style>html.dw-land-pending body{visibility:hidden!important}</style>
     <script>

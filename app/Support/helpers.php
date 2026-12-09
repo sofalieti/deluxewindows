@@ -225,8 +225,9 @@ if (! function_exists('family_hero_cycle_mobile')) {
 
 if (! function_exists('hero_background_style')) {
     /**
-     * Inline hero background. Microsoft visitors swap to the family redraw
-     * via --dw-family-hero when html.dw-bing is set.
+     * Inline hero background. Where the three-family cycle exists, every visitor
+     * gets it through --dw-family-hero. Older single redraws stay on --dw-family-hero
+     * only when no cycle file is present.
      */
     function hero_background_style(?string $source, ?string $familySource = null): string
     {

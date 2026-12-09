@@ -79,8 +79,9 @@ test('material and brand heroes have a microsoft family redraw', function () {
     }
 
     $css = file_get_contents(public_path('webflow-overrides/site-custom.css'));
-    expect($css)->toContain('html.dw-bing .div-block-61[style*="--dw-family-hero"]')
+    expect($css)->toContain('.div-block-61[style*="--dw-family-hero-b"]')
         ->and($css)->toContain('dw-family-crossfade-b')
+        ->and($css)->not->toContain('html.dw-bing .div-block-61[style*="--dw-family-hero"]')
         ->and($css)->not->toContain('html.dw-family');
 });
 

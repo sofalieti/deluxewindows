@@ -3953,29 +3953,29 @@ button.qty-pick__face:focus {
   }
 }
 
-/* Regular visitors use the original. Microsoft uses only the family redraw. */
+/* Pages without the three-family cycle keep the original photo. */
 .div-block-61[style*="--dw-hero"] {
   background-image: var(--dw-hero);
 }
 
-/* Phone crop is hidden until the Bing mobile rule shows it. */
+/* Phone crop stays hidden until the mobile rule shows it. */
 .hero-nm__photo {
   display: none;
 }
 
 /* Phone: one cropped white-family frame. The other two URLs stay unused, so they are not fetched. */
 @media (max-width: 991px) {
-  html.dw-bing .div-block-61[style*="--dw-family-hero-m"] {
+  .div-block-61[style*="--dw-family-hero-m"] {
     background-image: var(--dw-family-hero-m) !important;
     background-position: center center;
     animation: none;
   }
 
-  html.dw-bing .div-block-59--hero-new > .div-block-61 {
+  .div-block-59--hero-new > .div-block-61 {
     background-image: none !important;
   }
 
-  html.dw-bing .hero-nm__photo {
+  .hero-nm__photo {
     display: block;
     height: 230px;
     margin: 0 0 16px;
@@ -3989,17 +3989,14 @@ button.qty-pick__face:focus {
 
 /* Desktop: white, then East Asian, then Hispanic, dissolving in place. */
 @media (min-width: 992px) {
-  html.dw-bing .div-block-61[style*="--dw-family-hero"] {
+  .div-block-61[style*="--dw-family-hero-b"] {
     background-image: var(--dw-family-hero) !important;
-  }
-
-  html.dw-bing .div-block-61[style*="--dw-family-hero-b"] {
     height: 108% !important;
     top: -4% !important;
   }
 
-  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::before,
-  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::after {
+  .div-block-61[style*="--dw-family-hero-b"]::before,
+  .div-block-61[style*="--dw-family-hero-b"]::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -4010,12 +4007,12 @@ button.qty-pick__face:focus {
     opacity: 0;
   }
 
-  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::before {
+  .div-block-61[style*="--dw-family-hero-b"]::before {
     background-image: var(--dw-family-hero-b);
     animation: dw-family-crossfade-b 48s ease-in-out infinite;
   }
 
-  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::after {
+  .div-block-61[style*="--dw-family-hero-b"]::after {
     background-image: var(--dw-family-hero-c);
     animation: dw-family-crossfade-c 48s ease-in-out infinite;
   }
@@ -4034,8 +4031,8 @@ button.qty-pick__face:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::before,
-  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::after {
+  .div-block-61[style*="--dw-family-hero-b"]::before,
+  .div-block-61[style*="--dw-family-hero-b"]::after {
     animation: none;
     opacity: 0;
   }
