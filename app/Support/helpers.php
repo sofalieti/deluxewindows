@@ -145,6 +145,84 @@ if (! function_exists('family_hero_variant')) {
     }
 }
 
+if (! function_exists('family_hero_cycle')) {
+    /**
+     * Bing hero sequence: white family, then East Asian, then Hispanic.
+     * Files live in a separate folder and crossfade only for Microsoft visitors.
+     *
+     * @return list<string>
+     */
+    function family_hero_cycle(?string $source): array
+    {
+        if ($source === null || trim($source) === '') {
+            return [];
+        }
+
+        $path = parse_url($source, PHP_URL_PATH);
+        $path = ltrim(is_string($path) && $path !== '' ? $path : $source, '/');
+        if (! str_starts_with($path, 'webflow-assets/images/')) {
+            return [];
+        }
+
+        $absolute = public_path($path);
+        $filename = pathinfo($absolute, PATHINFO_FILENAME);
+        $filename = preg_replace('/-hero-bg-v1$/', '', (string) $filename) ?: $filename;
+        $directory = basename(dirname($absolute));
+        $urls = [];
+        foreach (['white', 'asian', 'hispanic'] as $group) {
+            $found = null;
+            foreach (['avif', 'webp'] as $extension) {
+                $candidate = public_path("webflow-assets/images/bing-hero-cycle/{$group}/{$directory}/{$filename}.{$extension}");
+                if (is_file($candidate)) {
+                    $found = $candidate;
+                    break;
+                }
+            }
+            if ($found === null) {
+                return [];
+            }
+            $relative = str_replace('\\', '/', substr($found, strlen(rtrim(public_path(), '\\/')) + 1));
+            $version = @filemtime($found) ?: 1;
+            $urls[] = '/'.$relative.'?v='.$version;
+        }
+
+        return $urls;
+    }
+}
+
+if (! function_exists('family_hero_cycle_mobile')) {
+    /**
+     * Phone-sized left crop of the white family only.
+     * The Asian and Hispanic frames are not referenced, so a phone does not download them.
+     */
+    function family_hero_cycle_mobile(?string $source): ?string
+    {
+        if ($source === null || trim($source) === '') {
+            return null;
+        }
+
+        $path = parse_url($source, PHP_URL_PATH);
+        $path = ltrim(is_string($path) && $path !== '' ? $path : $source, '/');
+        if (! str_starts_with($path, 'webflow-assets/images/')) {
+            return null;
+        }
+
+        $absolute = public_path($path);
+        $filename = pathinfo($absolute, PATHINFO_FILENAME);
+        $filename = preg_replace('/-hero-bg-v1$/', '', (string) $filename) ?: $filename;
+        $directory = basename(dirname($absolute));
+        $candidate = public_path("webflow-assets/images/bing-hero-cycle/mobile/{$directory}/{$filename}.avif");
+        if (! is_file($candidate)) {
+            return null;
+        }
+
+        $relative = str_replace('\\', '/', substr($candidate, strlen(rtrim(public_path(), '\\/')) + 1));
+        $version = @filemtime($candidate) ?: 1;
+
+        return '/'.$relative.'?v='.$version;
+    }
+}
+
 if (! function_exists('hero_background_style')) {
     /**
      * Inline hero background. Microsoft visitors swap to the family redraw
@@ -154,16 +232,31 @@ if (! function_exists('hero_background_style')) {
     {
         $url = thumbnail_url($source, 'hero_bg');
         $position = 'background-position:center center;background-size:cover;background-repeat:no-repeat;';
-        $family = family_hero_variant($familySource ?: $source);
+        $cycleSource = $familySource ?: $source;
+        $cycle = family_hero_cycle($cycleSource);
+        if ($cycle === [] && $familySource !== null) {
+            $cycle = family_hero_cycle($source);
+        }
+        $family = family_hero_variant($cycleSource);
         if ($family === null && $familySource !== null) {
             $family = family_hero_variant($source);
         }
-        if ($family === null) {
+        if ($family === null && $cycle === []) {
             return "background-image:url('{$url}');{$position}";
         }
 
         // The old photo stays in an unused variable for everyone else.
-        // Microsoft uses only the family file, so the original is not shown.
+        // Microsoft uses the family file, or the white → Asian → Hispanic cycle.
+        if ($cycle !== []) {
+            $mobile = family_hero_cycle_mobile($cycleSource);
+            if ($mobile === null && $familySource !== null) {
+                $mobile = family_hero_cycle_mobile($source);
+            }
+            $mobileVar = $mobile !== null ? "--dw-family-hero-m:url('{$mobile}');" : '';
+
+            return "--dw-hero:url('{$url}');--dw-family-hero:url('{$cycle[0]}');--dw-family-hero-b:url('{$cycle[1]}');--dw-family-hero-c:url('{$cycle[2]}');{$mobileVar}{$position}";
+        }
+
         return "--dw-hero:url('{$url}');--dw-family-hero:url('{$family}');{$position}";
     }
 }

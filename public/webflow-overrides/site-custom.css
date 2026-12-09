@@ -1490,7 +1490,7 @@ a.link-block.odsf {
 @media (max-width: 767px) {
   .div-block-59 > .div-block-61[data-parallax],
   .div-block-59 > .div-block-61[style*="background-image"],
-  .div-block-59 > .div-block-61[style*="--dw-hero"] {
+  .div-block-59 > .div-block-61[style*="--dw-hero"]:not([style*="--dw-family-hero-m"]) {
     animation: dw-hero-pan-x-bg 14s ease-in-out infinite alternate;
     will-change: background-position;
   }
@@ -3958,8 +3958,87 @@ button.qty-pick__face:focus {
   background-image: var(--dw-hero);
 }
 
-html.dw-bing .div-block-61[style*="--dw-family-hero"] {
-  background-image: var(--dw-family-hero) !important;
+/* Phone crop is hidden until the Bing mobile rule shows it. */
+.hero-nm__photo {
+  display: none;
+}
+
+/* Phone: one cropped white-family frame. The other two URLs stay unused, so they are not fetched. */
+@media (max-width: 991px) {
+  html.dw-bing .div-block-61[style*="--dw-family-hero-m"] {
+    background-image: var(--dw-family-hero-m) !important;
+    background-position: center center;
+    animation: none;
+  }
+
+  html.dw-bing .div-block-59--hero-new > .div-block-61 {
+    background-image: none !important;
+  }
+
+  html.dw-bing .hero-nm__photo {
+    display: block;
+    height: 230px;
+    margin: 0 0 16px;
+    border-radius: 4px;
+    background-image: var(--dw-family-hero-m);
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Desktop: white, then East Asian, then Hispanic, dissolving in place. */
+@media (min-width: 992px) {
+  html.dw-bing .div-block-61[style*="--dw-family-hero"] {
+    background-image: var(--dw-family-hero) !important;
+  }
+
+  html.dw-bing .div-block-61[style*="--dw-family-hero-b"] {
+    height: 108% !important;
+    top: -4% !important;
+  }
+
+  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::before,
+  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::before {
+    background-image: var(--dw-family-hero-b);
+    animation: dw-family-crossfade-b 48s ease-in-out infinite;
+  }
+
+  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::after {
+    background-image: var(--dw-family-hero-c);
+    animation: dw-family-crossfade-c 48s ease-in-out infinite;
+  }
+}
+
+@keyframes dw-family-crossfade-b {
+  0%, 26% { opacity: 0; }
+  36%, 59% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+
+@keyframes dw-family-crossfade-c {
+  0%, 59% { opacity: 0; }
+  70%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::before,
+  html.dw-bing .div-block-61[style*="--dw-family-hero-b"]::after {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 

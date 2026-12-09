@@ -391,8 +391,9 @@
       if (!hero) return;
       var rect = hero.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-      // Move background at 25% of scroll speed → smooth slow lag
-      var offset = -rect.top * 0.25;
+      // Family cycle moves only a little. Other heroes keep the slower 25% lag.
+      var gentle = (bg.getAttribute("style") || "").indexOf("--dw-family-hero-b") !== -1;
+      var offset = -rect.top * (gentle ? 0.06 : 0.25);
       bg.style.transform = "translateY(" + offset + "px)";
     }
 

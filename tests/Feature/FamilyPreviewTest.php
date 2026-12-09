@@ -51,8 +51,15 @@ test('material and brand heroes have a microsoft family redraw', function () {
         '/webflow-assets/images/brand-hero/marvin.avif',
         '/webflow-assets/images/door-brand-hero/marvin.avif',
     );
-    expect($doorStyle)->toContain('door-brand-hero/marvin-family.avif')
-        ->and($doorStyle)->toContain('brand-hero/marvin');
+    $doorCycle = public_path('webflow-assets/images/bing-hero-cycle/white/door-brand-hero/marvin.avif');
+    if (is_file($doorCycle)) {
+        expect($doorStyle)->toContain('bing-hero-cycle/white/door-brand-hero/marvin.avif')
+            ->and($doorStyle)->toContain('--dw-family-hero-b:')
+            ->and($doorStyle)->toContain('--dw-family-hero-m:');
+    } else {
+        expect($doorStyle)->toContain('door-brand-hero/marvin-family.avif')
+            ->and($doorStyle)->toContain('brand-hero/marvin');
+    }
 
     expect(family_hero_variant('/webflow-assets/images/logo.svg'))->toBeNull()
         ->and(family_hero_variant(null))->toBeNull();
@@ -60,11 +67,20 @@ test('material and brand heroes have a microsoft family redraw', function () {
     $style = hero_background_style('/webflow-assets/images/window-type-hero/vinyl-windows.avif');
     expect($style)->not->toContain('background-image:')
         ->and($style)->toContain('--dw-hero:url(')
-        ->and($style)->toContain('--dw-family-hero:url(')
-        ->and($style)->toContain('vinyl-windows-family.avif');
+        ->and($style)->toContain('--dw-family-hero:url(');
+    $vinylCycle = public_path('webflow-assets/images/bing-hero-cycle/white/window-type-hero/vinyl-windows.avif');
+    if (is_file($vinylCycle)) {
+        expect($style)->toContain('bing-hero-cycle/white/window-type-hero/vinyl-windows.avif')
+            ->and($style)->toContain('bing-hero-cycle/asian/window-type-hero/vinyl-windows.avif')
+            ->and($style)->toContain('bing-hero-cycle/hispanic/window-type-hero/vinyl-windows.avif')
+            ->and($style)->toContain('bing-hero-cycle/mobile/window-type-hero/vinyl-windows.avif');
+    } else {
+        expect($style)->toContain('vinyl-windows-family.avif');
+    }
 
     $css = file_get_contents(public_path('webflow-overrides/site-custom.css'));
     expect($css)->toContain('html.dw-bing .div-block-61[style*="--dw-family-hero"]')
+        ->and($css)->toContain('dw-family-crossfade-b')
         ->and($css)->not->toContain('html.dw-family');
 });
 

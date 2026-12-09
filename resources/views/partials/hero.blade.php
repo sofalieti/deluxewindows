@@ -236,6 +236,7 @@
       <div class="div-block-59 @if(hero_is_new()) div-block-59--hero-new @endif">
         @if(hero_is_new())
           @include('partials.hero-new-mobile', [
+            'heroFamilyMobile' => family_hero_cycle_mobile($familyHeroImage ?? ($heroBackgroundImage ?? ($doorHeroImage ?? ($windowHeroImage ?? null)))),
             'heroNewEyebrow' => match (promotion_category()) {
               'doors' => 'Door Replacement · Bay Area',
               'windows' => 'Window Replacement · Bay Area',

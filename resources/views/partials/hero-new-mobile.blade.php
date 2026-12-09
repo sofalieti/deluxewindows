@@ -32,6 +32,9 @@
 @endphp
 
 <div class="hero-nm" data-hero-new>
+  @if(!empty($heroFamilyMobile))
+    <div class="hero-nm__photo" style="--dw-family-hero-m:url('{{ $heroFamilyMobile }}')"></div>
+  @endif
   <p class="hero-nm__eyebrow"><span class="hero-nm__eyebrow-rule" aria-hidden="true"></span>{{ $eyebrow }}</p>
 
   {{-- Deliberately not a heading: the page keeps the H1 it already had, so the
