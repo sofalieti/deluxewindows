@@ -3,8 +3,12 @@
    blue trust strip, warm amber action accent, Exo typography, architectural imagery. */
 
 /* ==========================================================================
-   Homepage "Who Are You?" chooser (preserved)
+   Homepage "Tell us about your project" chooser
    ========================================================================== */
+
+html.dw-who-top #who-paths-foot:not(.is-at-top) {
+  display: none;
+}
 
 .who-paths__lede {
   max-width: 640px;

@@ -12,6 +12,30 @@
     <meta charset="utf-8" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     @include('partials.bing-audience-head')
+    <script>
+      (function () {
+        var cookie = 'dw_who_paths=1';
+        var paid = false;
+        try {
+          var query = new URLSearchParams(window.location.search);
+          var source = (query.get('utm_source') || '').toLowerCase();
+          paid = !!(query.get('gclid') || query.get('gbraid') || query.get('wbraid') || query.get('msclkid'))
+            || source.indexOf('google') !== -1
+            || source.indexOf('bing') !== -1
+            || source.indexOf('microsoft') !== -1
+            || source === 'adwords';
+          if (!paid && document.referrer) {
+            var host = new URL(document.referrer).hostname.toLowerCase();
+            paid = /(^|\.)google\./.test(host) || /(^|\.)bing\.com$/.test(host) || /(^|\.)msn\.com$/.test(host);
+          }
+          if (paid) sessionStorage.setItem('dw_who_paid', '1');
+          paid = paid || sessionStorage.getItem('dw_who_paid') === '1';
+        } catch (e) {}
+        if (paid || document.cookie.split('; ').indexOf(cookie) !== -1) {
+          document.documentElement.classList.add('dw-who-top');
+        }
+      })();
+    </script>
     <style>
       .div-block-61[style*="--dw-hero"]{background-image:var(--dw-hero);background-position:center center;background-size:cover;background-repeat:no-repeat}
       @media (max-width:991px){.div-block-61[style*="--dw-family-hero-m"]{background-image:var(--dw-family-hero-m)!important}}

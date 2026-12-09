@@ -8,8 +8,7 @@ use App\Services\Seo\OrganizationSchema;
 use App\Services\Seo\PageMetadata;
 
 /**
- * Microsoft Ads audience paths. The homepage block and these pages
- * are shown only to Bing / Microsoft visitors.
+ * Audience paths linked from the homepage project block.
  */
 final class AudiencePaths
 {

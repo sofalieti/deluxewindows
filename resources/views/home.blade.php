@@ -1067,7 +1067,7 @@
 
     @include('partials.trust-badges', ['trustReviewBadgeBingHide' => true])
 
-    @include('partials.who-are-you')
+    <div id="who-paths-top"></div>
 
     @unless(home_brands_is_new())
       @include('partials.brands')
@@ -1088,6 +1088,20 @@
     </div>
 
     @include('partials.cta')
+
+    <div id="who-paths-foot">
+      @include('partials.who-are-you')
+    </div>
+    <script>
+      if (document.documentElement.classList.contains('dw-who-top')) {
+        var whoPathsFoot = document.getElementById('who-paths-foot');
+        var whoPathsTop = document.getElementById('who-paths-top');
+        if (whoPathsFoot && whoPathsTop) {
+          whoPathsTop.appendChild(whoPathsFoot);
+          whoPathsFoot.classList.add('is-at-top');
+        }
+      }
+    </script>
 
 @endsection
 

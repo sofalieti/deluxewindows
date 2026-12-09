@@ -1,8 +1,8 @@
-<section class="section who-paths bing-only" aria-labelledby="who-paths-title">
+<section class="section who-paths" aria-labelledby="who-paths-title">
   <div class="text-center---mbl">
     <div class="title-left---content-right">
       <div class="width-100-mobile-landscape">
-        <h2 id="who-paths-title" class="heading-46">Who Are You?</h2>
+        <h2 id="who-paths-title" class="heading-46">Tell us about your project</h2>
       </div>
     </div>
   </div>
@@ -40,7 +40,7 @@
   </div>
 </section>
 
-<div class="mobile-estimate-modal who-own-modal bing-only" id="whoOwnModal" aria-hidden="true">
+<div class="mobile-estimate-modal who-own-modal" id="whoOwnModal" aria-hidden="true">
   <div class="mobile-estimate-modal__backdrop" data-close-who-own></div>
   <div class="mobile-estimate-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="whoOwnTitle">
     <button type="button" class="mobile-estimate-modal__close" data-close-who-own aria-label="Close form">×</button>

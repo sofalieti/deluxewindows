@@ -2,12 +2,15 @@
 
 use App\Support\AudiencePaths;
 
-test('the homepage path chooser is present only as Bing-only markup', function () {
+test('the homepage project chooser is shown to everyone', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)
-        ->toContain('who-paths bing-only')
-        ->toContain('Who Are You?')
+        ->toContain('class="section who-paths"')
+        ->toContain('Tell us about your project')
+        ->toContain('id="who-paths-top"')
+        ->toContain('id="who-paths-foot"')
+        ->not->toContain('who-paths bing-only')
         ->toContain('href="/for/homeowners"')
         ->toContain('href="/for/hoas"')
         ->toContain('href="/for/property-managers"')
@@ -25,12 +28,13 @@ test('the homepage path chooser is present only as Bing-only markup', function (
         ->toContain('dw_audience_preview');
 });
 
-test('an audience page is noindex and sends other visitors home', function () {
+test('an audience page is noindex and remembers the visit', function () {
     $html = $this->get('/for/homeowners')->assertOk()->getContent();
 
     expect($html)
         ->toContain('name="robots" content="noindex,nofollow"')
-        ->toContain("location.replace('/')")
+        ->toContain('dw_who_paths=1')
+        ->not->toContain("location.replace('/')")
         ->toContain('Windows and doors for the home you love')
         ->toContain('Who: Homeowners')
         ->toContain('data-audience-form')

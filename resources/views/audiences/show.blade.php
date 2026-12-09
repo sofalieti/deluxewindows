@@ -1,11 +1,8 @@
 @extends('layouts.classic')
 
 @section('head')
-  <style>html:not(.dw-bing) body{visibility:hidden!important}</style>
   <script>
-    if (!document.documentElement.classList.contains('dw-bing')) {
-      location.replace('/');
-    }
+    document.cookie = 'dw_who_paths=1; path=/; max-age=31536000; SameSite=Lax';
   </script>
 @endsection
 
