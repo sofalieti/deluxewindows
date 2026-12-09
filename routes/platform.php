@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\AdminOmniSearchController;
 use App\Http\Controllers\Admin\GoogleMailboxOAuthController;
 use App\Http\Controllers\Admin\ReferralPrintController;
+use App\Http\Controllers\Admin\LsaRecordingController;
 use App\Http\Controllers\Admin\RingCentralRecordingController;
 use App\Http\Controllers\Admin\WebflowImageUploadController;
 use App\Orchid\Screens\Analytics\CallAnalyticsScreen;
@@ -26,6 +27,8 @@ use App\Orchid\Screens\Examples\ExampleLayoutsScreen;
 use App\Orchid\Screens\Examples\ExampleScreen;
 use App\Orchid\Screens\Examples\ExampleTextEditorsScreen;
 use App\Orchid\Screens\Leads\LeadEditScreen;
+use App\Orchid\Screens\Lsa\LsaLeadListScreen;
+use App\Orchid\Screens\Lsa\LsaLeadViewScreen;
 use App\Orchid\Screens\Leads\LeadListScreen;
 use App\Orchid\Screens\Mailbox\MailboxComposeScreen;
 use App\Orchid\Screens\Mailbox\MailboxListScreen;
@@ -84,6 +87,20 @@ Route::screen('promotions', PromotionsScreen::class)
 
 Route::screen('leads', LeadListScreen::class)
     ->name('platform.leads');
+
+Route::screen('lsa', LsaLeadListScreen::class)
+    ->name('platform.lsa');
+
+Route::screen('lsa/{customer}/{lead}', LsaLeadViewScreen::class)
+    ->name('platform.lsa.lead')
+    ->whereNumber('customer')
+    ->whereNumber('lead');
+
+Route::get('lsa/{customer}/{lead}/recording/{conversation}', [LsaRecordingController::class, 'show'])
+    ->name('platform.lsa.recording')
+    ->whereNumber('customer')
+    ->whereNumber('lead')
+    ->whereNumber('conversation');
 
 Route::screen('crm/work', WorkQueueScreen::class)
     ->name('platform.crm.work');

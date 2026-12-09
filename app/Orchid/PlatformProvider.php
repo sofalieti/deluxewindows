@@ -133,6 +133,11 @@ class PlatformProvider extends OrchidServiceProvider
                 ->route('platform.leads')
                 ->permission('platform.leads'),
 
+            Menu::make('LSA')
+                ->icon('bs.headset')
+                ->route('platform.lsa')
+                ->permission('platform.leads'),
+
             Menu::make('Contacts')
                 ->icon('bs.person-lines-fill')
                 ->route('platform.contacts')

@@ -115,9 +115,9 @@ final class GoogleLsaClient
     /**
      * @return list<array<string, mixed>>
      */
-    public function accountReports(): array
+    public function accountReports(int $days = 7): array
     {
-        $response = $this->report('accountReports:search');
+        $response = $this->report('accountReports:search', [], $days);
         $rows = $response->json('accountReports');
 
         return is_array($rows) ? array_values($rows) : [];
@@ -174,15 +174,16 @@ final class GoogleLsaClient
     /**
      * @param  array<string, int|string>  $extra
      */
-    private function report(string $method, array $extra = []): Response
+    private function report(string $method, array $extra = [], int $days = 7): Response
     {
         $managerId = $this->managerCustomerId();
         if ($managerId === '') {
             throw new RuntimeException('Set GOOGLE_LSA_MANAGER_CUSTOMER_ID to the 10-digit Google Ads manager id, without dashes.');
         }
 
+        $days = max(1, min(365, $days));
         $end = now()->timezone((string) config('app.timezone', 'America/Los_Angeles'));
-        $start = $end->copy()->subDays(6);
+        $start = $end->copy()->subDays($days - 1);
 
         $response = Http::withToken($this->accessToken())
             ->acceptJson()
