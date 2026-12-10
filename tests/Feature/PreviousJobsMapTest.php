@@ -9,6 +9,7 @@ test('public jobs map replaces the old widget wherever certifications are shown'
         ->assertSee('data-google-maps-key="browser-test-key"', false)
         ->assertSee('/data/previous-jobs.json?v=', false)
         ->assertSee('/webflow-overrides/previous-jobs-map.js?v=', false)
+        ->assertSee('Dashed circles show approximate locations.')
         ->assertSeeInOrder([
             'data-jobs-map-canvas',
             '*Sold by Felix in his previous capacity working with Bay Area Window Pros.',
@@ -22,18 +23,23 @@ test('job details conserve all counts and contain no customer identifiers', func
 
     expect($data['total'])->toBe(5418)
         ->and($data['postalAttribution']['name'])->toBe('GeoNames')
+        ->and($data['addressAttribution']['name'])->toContain('Overture Maps Foundation')
         ->and(array_sum(array_column($data['points'], 'count')))->toBe($data['total'])
         ->and(array_sum(array_column($data['towns'], 'count')))->toBe($data['total']);
 
     $cityCounts = [];
+    $byPrecision = [];
     foreach ($data['points'] as $point) {
-        expect(array_keys($point))->toBe(['lat', 'lng', 'count', 'areas'])
+        expect(array_keys($point))->toBe(['lat', 'lng', 'precision', 'count', 'areas'])
+            ->and($point['precision'])->toBeIn(['address', 'street', 'postal', 'city'])
             ->and($point['lat'])->toBeGreaterThan(36.8)->toBeLessThan(39)
             ->and($point['lng'])->toBeGreaterThan(-124)->toBeLessThan(-121)
             ->and(array_sum(array_column($point['areas'], 'count')))->toBe($point['count']);
 
+        $precision = $point['precision'];
+        $byPrecision[$precision] = ($byPrecision[$precision] ?? 0) + $point['count'];
         foreach ($point['areas'] as $area) {
-            expect(array_diff(array_keys($area), ['city', 'zip', 'count', 'projects']))->toBe([])
+            expect(array_keys($area))->toBe(['city', 'count', 'projects'])
                 ->and($area['city'])->not->toBeIn(['Sacramento', 'Santa Cruz', 'Fresno', 'Chicago'])
                 ->and($area['count'])->toBeGreaterThan(0)
                 ->and($area['projects'])->toHaveCount($area['count']);
@@ -48,6 +54,9 @@ test('job details conserve all counts and contain no customer identifiers', func
             }
         }
     }
+
+    expect($byPrecision['address'])->toBeGreaterThan(4000)
+        ->and(array_sum($byPrecision))->toBe($data['total']);
 
     foreach ($data['towns'] as $slug => $town) {
         expect($town['count'])->toBe($cityCounts[$slug] ?? 0)

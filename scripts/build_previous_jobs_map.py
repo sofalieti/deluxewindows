@@ -1,7 +1,8 @@
 """Publish anonymized Bay Area project details from a private CRM export.
 
-Run: python scripts/build_previous_jobs_map.py /path/to/private-export.csv
-Only the public postal reference is downloaded. The CRM records stay local.
+Run: python scripts/build_previous_jobs_map.py /path/to/private-export.csv --address-points /path/to/overture-address-points.csv --street-ranges /path/to/tiger
+Download the public reference with download_previous_jobs_address_points.py.
+The CRM addresses stay local and are never serialized.
 """
 
 import argparse
@@ -16,6 +17,9 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from previous_jobs_address_points import AddressPoints
+from previous_jobs_street_ranges import StreetRanges
+
 ROOT = Path(__file__).resolve().parents[1]
 # GeoNames postal data (CC BY 4.0), via zauberware's pinned redistribution.
 POSTAL_URL = (
@@ -27,6 +31,17 @@ POSTAL_ATTRIBUTION = {
     "name": "GeoNames",
     "license": "https://creativecommons.org/licenses/by/4.0/",
     "changes": "Postal coordinates filtered, rounded and aggregated with project counts.",
+}
+ADDRESS_ATTRIBUTION = {
+    "name": "Overture Maps Foundation, address data distributed by OpenAddresses",
+    "source": "https://docs.overturemaps.org/guides/addresses/",
+    "license": "https://docs.overturemaps.org/attribution/#addresses",
+    "changes": "Only matched point coordinates are retained; address text is omitted.",
+}
+STREET_ATTRIBUTION = {
+    "name": "U.S. Census Bureau, 2025 TIGER/Line Address Range Features",
+    "source": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html",
+    "changes": "Approximate coordinates interpolated along matching street segments.",
 }
 BAY_COUNTIES = {"001", "013", "041", "055", "075", "081", "085", "095", "097"}
 # Belvedere and Tiburon share ZIP 94920; GeoNames lists it under Tiburon.
@@ -78,10 +93,11 @@ def project_details(row):
     return result
 
 
-def build(rows, postal, service_cities):
+def build(rows, postal, service_cities, address_points, street_ranges):
     us_zips = {row["zipcode"] for row in postal}
     bay_zips = {}
     city_points = defaultdict(set)
+    city_zips = defaultdict(set)
     city_names = {}
     for row in postal:
         if row["state_code"] != "CA" or row["province_code"] not in BAY_COUNTIES:
@@ -93,6 +109,7 @@ def build(rows, postal, service_cities):
         name = normalize(row["place"])
         city_names.setdefault(name, row["place"])
         city_points[name].add((lat, lng))
+        city_zips[name].add(row["zipcode"])
 
     projects = defaultdict(lambda: defaultdict(list))
     town_counts = Counter()
@@ -124,19 +141,30 @@ def build(rows, postal, service_cities):
         else:
             stats["outside_or_unknown"] += 1
             continue
-        projects[location][(label, zip_code)].append(project_details(row))
+        addr = row["oceanside"]
+        municipality = row["city"] or label
+        exact = address_points.locate(addr, municipality, zip_code, location)
+        nearby = None if exact else street_ranges.locate(
+            addr, {zip_code} if zip_code else city_zips[name], location
+        )
+        if nearby:
+            exact = address_points.locate(addr, municipality, zip_code, location, street_estimate=nearby)
+        precision = "address" if exact else ("street" if nearby else ("postal" if zip_code else "city"))
+        location = exact or nearby or location
+        stats[precision] += 1
+        projects[(*location, precision)][label].append(project_details(row))
         town = normalize(label)
         town_counts[town] += 1
         town_locations[town].add(location)
 
     points = []
-    for (lat, lng), areas in sorted(projects.items()):
+    for (lat, lng, precision), areas in sorted(projects.items()):
         points.append({
-            "lat": lat, "lng": lng, "count": sum(map(len, areas.values())),
+            "lat": lat, "lng": lng, "precision": precision, "count": sum(map(len, areas.values())),
             "areas": [
-                {"city": city, **({"zip": zip_code} if zip_code else {}), "count": len(details),
+                {"city": city, "count": len(details),
                  "projects": sorted(details, key=lambda project: -project.get("year", 0))}
-                for (city, zip_code), details in sorted(areas.items())
+                for city, details in sorted(areas.items())
             ],
         })
     towns = {}
@@ -154,11 +182,17 @@ def build(rows, postal, service_cities):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("export", type=Path)
+    parser.add_argument("--address-points", required=True, type=Path, help="Local CSV of public Overture address points")
+    parser.add_argument("--street-ranges", required=True, type=Path, help="Directory of public TIGER/Line ADDRFEAT ZIPs")
     args = parser.parse_args()
     service_areas = json.loads((ROOT / "database/data/service-area-regions.json").read_text(encoding="utf-8"))
     service_cities = {normalize(city["name"]): city["name"] for city in service_areas["cities"].values()}
     with args.export.open(encoding="utf-8-sig", newline="") as stream:
-        payload, stats = build(csv.DictReader(stream), read_postal_reference(), service_cities)
+        rows = list(csv.DictReader(stream))
+    payload, stats = build(
+        rows, read_postal_reference(), service_cities,
+        AddressPoints.read(args.address_points, rows), StreetRanges.read(args.street_ranges, BAY_COUNTIES, rows),
+    )
     if not payload["points"]:
         raise SystemExit("No completed Bay Area jobs; the existing map data was not replaced.")
     output = ROOT / "public/data/previous-jobs.json"
@@ -169,6 +203,8 @@ def main():
     )
     header = {key: value for key, value in payload.items() if key != "points"}
     header["postalAttribution"] = POSTAL_ATTRIBUTION
+    header["addressAttribution"] = ADDRESS_ATTRIBUTION
+    header["streetAttribution"] = STREET_ATTRIBUTION
     metadata = json.dumps(header, ensure_ascii=False, separators=(",", ":"))
     temporary.write_text(f'{metadata[:-1]},"points":[\n{points}\n]}}\n', encoding="utf-8")
     temporary.replace(output)

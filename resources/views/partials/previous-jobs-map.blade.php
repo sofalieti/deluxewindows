@@ -3,7 +3,7 @@
     <h2 class="heading-23" id="previous-jobs-title">Our Previous Jobs</h2>
   </div>
   <p class="jobs-map-guide" data-jobs-map-guide>
-    Select a numbered circle to zoom in or browse individual projects. Locations are approximate.
+    Select a circle to zoom in or open a pin for project details. Dashed circles show approximate locations.
   </p>
   <div class="jobs-map" data-jobs-map
     data-jobs-url="/data/previous-jobs.json?v={{ filemtime(public_path('data/previous-jobs.json')) }}"

@@ -65,8 +65,8 @@
     body.className = "jobs-map-popup";
     const title = document.createElement("strong");
     title.textContent = label(point);
-    const records = point.areas.flatMap(({ city, zip, projects }) => (
-      projects.map((project) => ({ ...project, city, zip }))
+    const records = point.areas.flatMap(({ city, projects }) => (
+      projects.map((project) => ({ ...project, city }))
     ));
     const details = document.createElement("div");
     details.className = "jobs-map-project-details";
@@ -76,8 +76,8 @@
     details.append(place, summary);
 
     function show(i) {
-      const { city, zip, year, windows, doors } = records[i];
-      place.textContent = zip ? `${city}, ${zip}` : city;
+      const { city, year, windows, doors } = records[i];
+      place.textContent = city;
       const fields = [year && `Completed in ${year}`];
       if (windows > 0) fields.push(`${number.format(windows)} ${windows === 1 ? "window" : "windows"}`);
       if (doors > 0) fields.push(`${number.format(doors)} ${doors === 1 ? "door" : "doors"}`);
@@ -120,25 +120,48 @@
       show(0);
     }
     const note = document.createElement("small");
-    note.textContent = "Approximate location";
+    note.textContent = ({
+      address: "Building or property location",
+      street: "Estimated location along the street",
+      postal: "Approximate ZIP area",
+    })[point.precision] || "Approximate city location";
     body.append(details, note);
     return body;
   }
 
-  function getMarkers(index, zoom) {
-    return index.getClusters([-180, -85, 180, 85], Math.max(0, Math.floor(zoom))).map((feature) => {
+  function getMarkers(index, bounds, zoom) {
+    const { west, south, east, north } = bounds;
+    const padX = Math.max(0, east - west) * .1;
+    const padY = (north - south) * .1;
+    const region = [west - padX, south - padY, east + padX, north + padY];
+    return index.getClusters(region, Math.max(0, Math.floor(zoom))).map((feature) => {
       const [lng, lat] = feature.geometry.coordinates;
       const item = feature.properties;
       const count = item.count;
+      const exact = !item.cluster && item.precision === "address";
       return {
+        id: item.cluster ? `cluster-${item.cluster_id}` : `point-${feature.id}`,
         position: { lat, lng },
         item,
-        size: count >= 100 ? 54 : count >= 10 ? 46 : 36,
+        exact,
+        size: item.cluster ? (count >= 100 ? 54 : count >= 10 ? 46 : 36) : (count > 9 ? 34 : 28),
         text: number.format(count),
-        title: label(item) + (item.cluster ? ", zoom in" : " near " + item.areas[0].city + ", view details"),
+        title: label(item) + (item.cluster ? ", zoom in" :
+          ` ${exact ? "in" : "near"} ${item.areas[0].city}, ${exact ? "view details" : "approximate location, view details"}`),
         nextZoom: item.cluster ? index.getClusterExpansionZoom(item.cluster_id) : null,
       };
     });
+  }
+
+  function pinIcon() {
+    const ns = "http://www.w3.org/2000/svg";
+    const icon = document.createElementNS(ns, "svg");
+    icon.setAttribute("viewBox", "0 0 32 40");
+    icon.setAttribute("aria-hidden", "true");
+    const outline = document.createElementNS(ns, "path");
+    outline.setAttribute("d", "M16 39C13 34 1 24 1 16a15 15 0 0 1 30 0c0 8-12 18-15 23Z");
+    icon.append(outline);
+    return icon;
   }
 
   function mountGoogle(maps, host, index, towns, ready) {
@@ -146,12 +169,22 @@
     const startingCenter = towns[startingTown]?.center;
     const map = new maps.Map(host, {
       center: startingCenter || { lat: 37.87, lng: -122.27 },
-      zoom: startingCenter ? 12 : 8, maxZoom: 18,
+      zoom: startingCenter ? 12 : 8, maxZoom: 21,
       gestureHandling: "cooperative", disableDefaultUI: true, zoomControl: true,
       clickableIcons: false,
     });
-    const info = new maps.InfoWindow({ pixelOffset: new maps.Size(0, -18) });
-    let markers = [];
+    const info = new maps.InfoWindow();
+    const markers = new Map();
+    let activeButton;
+    function clearSelection() {
+      activeButton?.classList.remove("jobs-map-marker--selected");
+      activeButton = undefined;
+    }
+    function closeDetails() {
+      info.close();
+      clearSelection();
+    }
+    info.addListener("close", clearSelection);
     class Marker extends maps.OverlayView {
       constructor(marker) {
         super();
@@ -159,22 +192,40 @@
         this.setMap(map);
       }
       onAdd() {
-        const { item, title, size, text, nextZoom, position } = this.marker;
+        const { item, title, size, text, nextZoom, position, exact } = this.marker;
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "jobs-map-marker" + (item.cluster ? "" : " jobs-map-marker--detail");
+        button.className = "jobs-map-marker" + (item.cluster ? "" : (exact ?
+          " jobs-map-marker--address" : " jobs-map-marker--approximate"));
         button.setAttribute("aria-label", title);
-        button.textContent = text;
+        if (exact) {
+          button.append(pinIcon());
+          const caption = document.createElement("span");
+          caption.textContent = item.count > 1 ? text : "•";
+          button.append(caption);
+        } else {
+          button.textContent = text;
+        }
         Object.assign(button.style, {
-          position: "absolute", width: `${size}px`, height: `${size}px`, transform: "translate(-50%, -50%)",
+          position: "absolute", width: `${size}px`, height: `${exact ? size * 1.25 : size}px`,
+          transform: exact ? "translate(-50%, -100%)" : "translate(-50%, -50%)",
         });
         maps.OverlayView.preventMapHitsAndGesturesFrom(button);
         button.addEventListener("click", () => {
           if (nextZoom !== null) {
-            info.close();
+            closeDetails();
             map.setCenter(position);
             map.setZoom(Math.max(nextZoom, Math.floor(map.getZoom()) + 1));
           } else {
+            clearSelection();
+            activeButton = button;
+            button.classList.add("jobs-map-marker--selected");
+            const detailZoom = exact ? 18 : (item.precision === "street" ? 17 : 0);
+            if (map.getZoom() < detailZoom) {
+              map.setCenter(position);
+              map.setZoom(detailZoom);
+            }
+            info.setOptions({ pixelOffset: new maps.Size(0, exact ? -size * 1.25 : -size / 2) });
             info.setContent(popup(item));
             info.setPosition(position);
             info.open({ map });
@@ -195,13 +246,24 @@
     }
 
     function render() {
-      markers.forEach((marker) => marker.setMap(null));
-      markers = getMarkers(index, map.getZoom()).map((marker) => new Marker(marker));
+      const bounds = map.getBounds();
+      if (!bounds) return;
+      const visible = getMarkers(index, bounds.toJSON(), map.getZoom());
+      const visibleIds = new Set(visible.map(({ id }) => id));
+      markers.forEach((marker, id) => {
+        if (!visibleIds.has(id)) {
+          marker.setMap(null);
+          markers.delete(id);
+        }
+      });
+      visible.forEach((marker) => {
+        if (!markers.has(marker.id)) markers.set(marker.id, new Marker(marker));
+      });
     }
-    map.addListener("zoom_changed", render);
+    map.addListener("idle", render);
     maps.event.addListenerOnce(map, "tilesloaded", ready);
     function reset() {
-      info.close();
+      closeDetails();
       map.fitBounds(area, 28);
     }
     function focusTown(event) {
@@ -209,7 +271,7 @@
       if (!slug) return reset();
       const center = towns[slug]?.center;
       if (!center) return;
-      info.close();
+      closeDetails();
       map.setCenter(center);
       map.setZoom(12);
     }
@@ -220,7 +282,8 @@
       reset,
       destroy() {
         document.removeEventListener("dw:town-change", focusTown);
-        info.close();
+        closeDetails();
+        maps.event.clearInstanceListeners(info);
         markers.forEach((marker) => marker.setMap(null));
         maps.event.clearInstanceListeners(map);
       },
@@ -274,13 +337,14 @@
       if (!payload.points.length) throw new Error("No projects");
       const index = new window.Supercluster({
         // Match the CSS-sized circles to Google's 256px world tile.
-        radius: 55, extent: 256, maxZoom: 14,
+        radius: 44, extent: 256, maxZoom: 19,
         map: ({ count }) => ({ count }),
         reduce: (sum, point) => { sum.count += point.count; },
-      }).load(payload.points.map((point) => ({
+      }).load(payload.points.map((point, id) => ({
         type: "Feature",
+        id,
         geometry: { type: "Point", coordinates: [point.lng, point.lat] },
-        properties: { count: point.count, areas: point.areas },
+        properties: { count: point.count, areas: point.areas, precision: point.precision },
       })));
 
       tilesTimer = setTimeout(unavailable, 12000);
