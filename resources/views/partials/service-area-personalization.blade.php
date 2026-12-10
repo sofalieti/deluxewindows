@@ -244,6 +244,20 @@
       conceal('[data-area-phones-general]');
     }
 
+    function applyTown(slug, city) {
+      activeSlug = slug;
+      applyAreaLabel(city.name);
+      applyPhone(city);
+      document.querySelectorAll('[data-project-town-count]').forEach(function (badge) {
+        var counts = JSON.parse(badge.dataset.projectTownCounts);
+        var count = Object.prototype.hasOwnProperty.call(counts, slug) ? counts[slug] : 0;
+        badge.textContent = count.toLocaleString('en-US') + ' in ' + city.name;
+        badge.hidden = false;
+      });
+      document.documentElement.dataset.activeServiceTown = slug;
+      document.dispatchEvent(new CustomEvent('dw:town-change', { detail: { slug: slug } }));
+    }
+
     function rememberCity(slug) {
       var raw = rawCity() || slug;
       setCookie(CITY_COOKIE, slug);
@@ -321,10 +335,8 @@
       var table = tableCache;
       var city = table && table.cities ? table.cities[slug] : null;
       if (!city) return;
-      activeSlug = slug;
       rememberCity(slug);
-      applyAreaLabel(city.name);
-      applyPhone(city);
+      applyTown(slug, city);
       closePicker();
     }
 
@@ -364,9 +376,7 @@
         var match = resolve(table, raw, platform);
         if (!match) return;
 
-        activeSlug = match.slug;
-        applyAreaLabel(match.city.name);
-        applyPhone(match.city);
+        applyTown(match.slug, match.city);
       });
     }
 

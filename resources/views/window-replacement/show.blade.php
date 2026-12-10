@@ -14,7 +14,7 @@
       'localPhone' => $localPhone,
     ])
 
-    @include('partials.trust-badges')
+    @include('partials.trust-badges', ['projectTownSlug' => $slug, 'projectTownName' => $cityName])
 
     @include('partials.service-area-main', [
       'cityName' => $cityName,

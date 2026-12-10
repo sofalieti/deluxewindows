@@ -89,16 +89,32 @@
 }
 
 .jobs-map-popup {
-  max-width: 270px;
+  width: min(230px, calc(100vw - 96px));
   color: #18364e;
   font: 14px/1.5 system-ui, sans-serif;
 }
 
-.jobs-map-popup ul {
-  max-height: 165px;
-  overflow: auto;
-  margin: 6px 0 0;
-  padding-left: 18px;
+.jobs-map-project-controls {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  gap: 4px;
+  margin: 8px 0;
 }
 
-.jobs-map-popup small { display: block; margin-top: 8px; }
+.jobs-map-project-controls > * {
+  min-width: 0;
+  min-height: 36px;
+  padding: 2px 6px;
+  color: #143751;
+  background: #fcfdff;
+  border: 1px solid #c6d5e0;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.jobs-map-project-controls button { font-size: 19px; }
+.jobs-map-project-controls button:disabled { opacity: .48; cursor: default; }
+.jobs-map-project-controls > :focus-visible { outline: 2px solid #0f4d89; }
+.jobs-map-project-details { margin-top: 6px; }
+.jobs-map-project-details p { margin: 2px 0 0; }
+.jobs-map-popup small { display: block; margin-top: 6px; }

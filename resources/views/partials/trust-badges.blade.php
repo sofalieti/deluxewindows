@@ -1,3 +1,9 @@
+      @php
+          $projectData = \Illuminate\Support\Facades\File::json(public_path('data/previous-jobs.json'));
+          $projectTowns = array_map(static fn (array $town): int => $town['count'], $projectData['towns'] ?? []);
+          $projectTownCount = $projectTowns[$projectTownSlug ?? ''] ?? 0;
+          $projectTownName = $projectTownName ?? '';
+      @endphp
       <div class="trust-badges-bar" id="trustBadgesBar">
         <div class="w-layout-blockcontainer container-default w-container">
           <div class="w-layout-grid grid grid-543">
@@ -47,11 +53,10 @@
             </div>
             <div class="div-block-65">
               <div class="text-block-46" aria-hidden="true">&#10003;</div>
-              <span class="trust-badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></span>
+              <span class="trust-badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
               <div class="text-block-47">
-                <span class="bing-hide">40% Off — Limited Time</span>
-                <span class="bing-only trust-badge__title">40% Off on 3+ {{ str_replace(' Or ', ' or ', ucwords(bing_offer_units())) }}</span>
-                <span class="bing-only trust-badge__sub">Limited time</span>
+                <span class="trust-badge__title">{{ number_format($projectData['total']) }} completed Bay Area projects</span>
+                <span class="trust-badge__sub" data-project-town-count data-project-town-counts="{{ json_encode((object) $projectTowns) }}" @if($projectTownName === '') hidden @endif>@if($projectTownName !== ''){{ number_format($projectTownCount) }} in {{ $projectTownName }}@endif</span>
               </div>
             </div>
           </div>

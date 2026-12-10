@@ -375,6 +375,10 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge__sub {
   line-height: 1.35;
 }
 
+#trustBadgesBar [data-project-town-count][hidden] {
+  display: none !important;
+}
+
 @media (max-width: 991px) {
   html.dw-bing #trustBadgesBar.trust-badges-bar .container-default,
   html.dw-bing #trustBadgesBar.trust-badges-bar .w-container {

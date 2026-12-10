@@ -65,16 +65,63 @@
     body.className = "jobs-map-popup";
     const title = document.createElement("strong");
     title.textContent = label(point);
-    const list = document.createElement("ul");
-    point.areas.forEach((area) => {
-      const line = document.createElement("li");
-      const location = area.zip ? `${area.city} ${area.zip}` : `${area.city} (city only)`;
-      line.textContent = `${location}: ${number.format(area.count)}`;
-      list.append(line);
-    });
+    const records = point.areas.flatMap(({ city, zip, projects }) => (
+      projects.map((project) => ({ ...project, city, zip }))
+    ));
+    const details = document.createElement("div");
+    details.className = "jobs-map-project-details";
+    details.setAttribute("aria-live", "polite");
+    const place = document.createElement("strong");
+    const summary = document.createElement("p");
+    details.append(place, summary);
+
+    function show(i) {
+      const { city, zip, year, windows, doors } = records[i];
+      place.textContent = zip ? `${city}, ${zip}` : city;
+      const fields = [year && `Completed in ${year}`];
+      if (windows > 0) fields.push(`${number.format(windows)} ${windows === 1 ? "window" : "windows"}`);
+      if (doors > 0) fields.push(`${number.format(doors)} ${doors === 1 ? "door" : "doors"}`);
+      summary.textContent = fields.filter(Boolean).join(" · ") || "Completed project";
+    }
+
+    body.append(title);
+    if (records.length > 1) {
+      const controls = document.createElement("div");
+      controls.className = "jobs-map-project-controls";
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", "Choose an individual project");
+      records.forEach((_, i) => {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = `Project ${number.format(i + 1)} of ${number.format(records.length)}`;
+        select.append(option);
+      });
+      function step(label, symbol, delta) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", label);
+        button.textContent = symbol;
+        button.addEventListener("click", () => selectProject(select.selectedIndex + delta));
+        return button;
+      }
+      const previous = step("Previous project", "‹", -1);
+      const next = step("Next project", "›", 1);
+      function selectProject(i) {
+        select.selectedIndex = i;
+        previous.disabled = i === 0;
+        next.disabled = i === records.length - 1;
+        show(i);
+      }
+      select.addEventListener("change", () => selectProject(select.selectedIndex));
+      controls.append(previous, select, next);
+      body.append(controls);
+      selectProject(0);
+    } else {
+      show(0);
+    }
     const note = document.createElement("small");
     note.textContent = "Approximate location";
-    body.append(title, list, note);
+    body.append(details, note);
     return body;
   }
 
@@ -88,15 +135,18 @@
         item,
         size: count >= 100 ? 54 : count >= 10 ? 46 : 36,
         text: number.format(count),
-        title: label(item) + (item.cluster ? ", zoom in" : " near " + item.areas[0].city),
+        title: label(item) + (item.cluster ? ", zoom in" : " near " + item.areas[0].city + ", view details"),
         nextZoom: item.cluster ? index.getClusterExpansionZoom(item.cluster_id) : null,
       };
     });
   }
 
-  function mountGoogle(maps, host, index, ready) {
+  function mountGoogle(maps, host, index, towns, ready) {
+    const startingTown = document.documentElement.dataset.activeServiceTown;
+    const startingCenter = towns[startingTown]?.center;
     const map = new maps.Map(host, {
-      center: { lat: 37.87, lng: -122.27 }, zoom: 8, maxZoom: 18,
+      center: startingCenter || { lat: 37.87, lng: -122.27 },
+      zoom: startingCenter ? 12 : 8, maxZoom: 18,
       gestureHandling: "cooperative", disableDefaultUI: true, zoomControl: true,
       clickableIcons: false,
     });
@@ -154,11 +204,20 @@
       info.close();
       map.fitBounds(area, 28);
     }
-    reset();
+    function focusTown(event) {
+      const center = towns[event.detail.slug]?.center;
+      if (!center) return;
+      info.close();
+      map.setCenter(center);
+      map.setZoom(12);
+    }
+    document.addEventListener("dw:town-change", focusTown);
+    if (!startingCenter) reset();
     render();
     return {
       reset,
       destroy() {
+        document.removeEventListener("dw:town-change", focusTown);
         info.close();
         markers.forEach((marker) => marker.setMap(null));
         maps.event.clearInstanceListeners(map);
@@ -223,7 +282,7 @@
       })));
 
       tilesTimer = setTimeout(unavailable, 12000);
-      mounted = mountGoogle(maps, host, index, ready);
+      mounted = mountGoogle(maps, host, index, payload.towns, ready);
       if (failed) mounted.destroy();
     } catch (_) {
       unavailable();

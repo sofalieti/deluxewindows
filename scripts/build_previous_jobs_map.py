@@ -1,4 +1,4 @@
-"""Publish only aggregate Bay Area counts from a private CRM export.
+"""Publish anonymized Bay Area project details from a private CRM export.
 
 Run: python scripts/build_previous_jobs_map.py /path/to/private-export.csv
 Only the public postal reference is downloaded. The CRM records stay local.
@@ -13,6 +13,7 @@ import re
 import urllib.request
 import zipfile
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,8 @@ POSTAL_ATTRIBUTION = {
     "changes": "Postal coordinates filtered, rounded and aggregated with project counts.",
 }
 BAY_COUNTIES = {"001", "013", "041", "055", "075", "081", "085", "095", "097"}
+# Belvedere and Tiburon share ZIP 94920; GeoNames lists it under Tiburon.
+SHARED_POSTAL_ZIPS = {"belvedere": "94920"}
 ALIASES = {
     "la fayette": "Lafayette",
     "suisan city": "Suisun City",
@@ -55,6 +58,26 @@ def coordinates(row):
     return round(float(row["latitude"]), 4), round(float(row["longitude"]), 4)
 
 
+def representative(locations):
+    points = sorted(locations)
+    center = tuple(sum(axis) / len(points) for axis in zip(*points))
+    return min(points, key=lambda point: math.dist(point, center))
+
+
+def project_details(row):
+    # Allowlist derived numbers only. No CRM IDs, exact dates or free text.
+    result = {}
+    try:
+        result["year"] = datetime.strptime(row["Completed"].strip(), "%m/%d/%y").year
+    except ValueError:
+        pass
+    for column in ("Windows", "Doors"):
+        value = row[column].strip()
+        if re.fullmatch(r"[0-9]+", value):
+            result[column.lower()] = int(value)
+    return result
+
+
 def build(rows, postal, service_cities):
     us_zips = {row["zipcode"] for row in postal}
     bay_zips = {}
@@ -71,7 +94,9 @@ def build(rows, postal, service_cities):
         city_names.setdefault(name, row["place"])
         city_points[name].add((lat, lng))
 
-    counts = defaultdict(Counter)
+    projects = defaultdict(lambda: defaultdict(list))
+    town_counts = Counter()
+    town_locations = defaultdict(set)
     seen = set()
     stats = Counter()
     for row in rows:
@@ -90,27 +115,40 @@ def build(rows, postal, service_cities):
             place = bay_zips[zip_code]
             location = coordinates(place)
             label = ALIASES.get(name) or service_cities.get(name) or city_names.get(name) or place["place"]
-            counts[location][(label, zip_code)] += 1
         elif zip_code not in us_zips and name in city_points:
             # Missing/invalid ZIP: count once at a representative point in the city.
-            locations = sorted(city_points[name])
-            lat, lng = (sum(axis) / len(locations) for axis in zip(*locations))
-            location = min(locations, key=lambda p: math.dist(p, (lat, lng)))
-            counts[location][(service_cities.get(name, city_names[name]), "")] += 1
+            location = representative(city_points[name])
+            label = service_cities.get(name, city_names[name])
+            zip_code = ""
             stats["city_only"] += 1
         else:
             stats["outside_or_unknown"] += 1
+            continue
+        projects[location][(label, zip_code)].append(project_details(row))
+        town = normalize(label)
+        town_counts[town] += 1
+        town_locations[town].add(location)
 
     points = []
-    for (lat, lng), areas in sorted(counts.items()):
+    for (lat, lng), areas in sorted(projects.items()):
         points.append({
-            "lat": lat, "lng": lng, "count": sum(areas.values()),
+            "lat": lat, "lng": lng, "count": sum(map(len, areas.values())),
             "areas": [
-                {"city": city, **({"zip": zip_code} if zip_code else {}), "count": count}
-                for (city, zip_code), count in sorted(areas.items())
+                {"city": city, **({"zip": zip_code} if zip_code else {}), "count": len(details),
+                 "projects": sorted(details, key=lambda project: -project.get("year", 0))}
+                for (city, zip_code), details in sorted(areas.items())
             ],
         })
-    return {"total": sum(p["count"] for p in points), "points": points}, stats
+    towns = {}
+    for town in sorted(service_cities.keys() | town_counts.keys()):
+        locations = city_points.get(town) or town_locations.get(town)
+        if not locations and SHARED_POSTAL_ZIPS.get(town) in bay_zips:
+            locations = [coordinates(bay_zips[SHARED_POSTAL_ZIPS[town]])]
+        towns[town.replace(" ", "-")] = {
+            "count": town_counts[town],
+            **({"center": dict(zip(("lat", "lng"), representative(locations)))} if locations else {}),
+        }
+    return {"total": sum(town_counts.values()), "towns": towns, "points": points}, stats
 
 
 def main():
@@ -129,8 +167,10 @@ def main():
         "  " + json.dumps(point, ensure_ascii=False, separators=(",", ":"))
         for point in payload["points"]
     )
-    attribution = json.dumps(POSTAL_ATTRIBUTION, separators=(",", ":"))
-    temporary.write_text(f'{{"total":{payload["total"]},"postalAttribution":{attribution},"points":[\n{points}\n]}}\n', encoding="utf-8")
+    header = {key: value for key, value in payload.items() if key != "points"}
+    header["postalAttribution"] = POSTAL_ATTRIBUTION
+    metadata = json.dumps(header, ensure_ascii=False, separators=(",", ":"))
+    temporary.write_text(f'{metadata[:-1]},"points":[\n{points}\n]}}\n', encoding="utf-8")
     temporary.replace(output)
     print(f"{payload['total']} projects at {len(payload['points'])} map points; {dict(stats)}")
 

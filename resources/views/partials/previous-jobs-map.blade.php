@@ -3,8 +3,7 @@
     <h2 class="heading-23" id="previous-jobs-title">Our Previous Jobs</h2>
   </div>
   <p class="jobs-map-guide" data-jobs-map-guide>
-    Explore completed projects across the Bay Area. Select a numbered circle to zoom in.
-    Locations are approximate.
+    Select a numbered circle to zoom in or browse individual projects. Locations are approximate.
   </p>
   <div class="jobs-map" data-jobs-map
     data-jobs-url="/data/previous-jobs.json?v={{ filemtime(public_path('data/previous-jobs.json')) }}"
@@ -12,7 +11,7 @@
   >
     <p class="jobs-map-status" data-jobs-map-status role="status" hidden>Loading project map…</p>
     <div class="jobs-map-canvas" data-jobs-map-canvas role="region" aria-label="Map of completed Bay Area projects"></div>
-    <button class="jobs-map-reset" type="button" data-jobs-map-reset hidden>Reset view</button>
+    <button class="jobs-map-reset" type="button" data-jobs-map-reset hidden>View all Bay Area</button>
     <noscript><p class="jobs-map-status">Enable JavaScript to explore completed projects on the map.</p></noscript>
   </div>
   <p class="jobs-map-credit">*Sold by Felix in his previous capacity working with Bay Area Window Pros.</p>
