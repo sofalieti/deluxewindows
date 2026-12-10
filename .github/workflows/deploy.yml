@@ -110,16 +110,13 @@ jobs:
             "$PHP_BIN" artisan migrate --force
             # LSA client id/secret live in GitHub secrets, not in git. Empty values are skipped.
             "$PHP_BIN" artisan ads:lsa-install
-            case "${GOOGLE_MAPS_BROWSER_KEY:-}" in
-              ""|*[!A-Za-z0-9_-]*) ;;
-              *)
-                if grep -q '^GOOGLE_MAPS_BROWSER_KEY=' .env; then
-                  sed -i "s/^GOOGLE_MAPS_BROWSER_KEY=.*/GOOGLE_MAPS_BROWSER_KEY=$GOOGLE_MAPS_BROWSER_KEY/" .env
-                else
-                  printf '\nGOOGLE_MAPS_BROWSER_KEY=%s\n' "$GOOGLE_MAPS_BROWSER_KEY" >> .env
-                fi
-                ;;
-            esac
+            if printf '%s\n' "${GOOGLE_MAPS_BROWSER_KEY:-}" | grep -Eq '^[A-Za-z0-9_-]+$'; then
+              if grep -q '^GOOGLE_MAPS_BROWSER_KEY=' .env; then
+                sed -i "s/^GOOGLE_MAPS_BROWSER_KEY=.*/GOOGLE_MAPS_BROWSER_KEY=$GOOGLE_MAPS_BROWSER_KEY/" .env
+              else
+                printf '\nGOOGLE_MAPS_BROWSER_KEY=%s\n' "$GOOGLE_MAPS_BROWSER_KEY" >> .env
+              fi
+            fi
             "$PHP_BIN" artisan optimize:clear
             find . -user root -exec chown deluxe:deluxe {} +
             systemctl reload php8.3-fpm || true
