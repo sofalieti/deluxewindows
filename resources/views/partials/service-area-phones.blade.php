@@ -7,6 +7,7 @@
     $alwaysVisible = $alwaysVisible ?? true;
 @endphp
 <div class="area-phones" data-area-phones @unless($alwaysVisible) hidden @endunless>
+  <div class="area-phones__town-wrap" data-area-phones-general-wrap @if($localPhone) hidden @endif>
   <a
     href="tel:{{ site_phone_tel() }}"
     class="area-phones__item"
@@ -25,10 +26,12 @@
       </span>
     </span>
   </a>
+    <button type="button" class="area-phones__town" data-area-phones-general-picker data-open-town-picker hidden>Choose a town</button>
+  </div>
   <div class="area-phones__town-wrap" data-area-phones-local-wrap @unless($localPhone) hidden @endunless>
     <a
       href="{{ $localPhone ? 'tel:'.$localPhone['phone_tel'] : '#' }}"
-      class="area-phones__item area-phones__item--local"
+      class="area-phones__item"
       data-phone-source="hero-phone-local"
       data-area-phones-local
       aria-label="Call {{ $localPhone['phone_display'] ?? '' }}"

@@ -745,7 +745,7 @@
                                 >Fiberglass</a
                               ><a href="/windows/wood-windows" class="nav-dropdown-link-5 w-dropdown-link">Wood</a
                               ><a href="/windows/aluminum-windows" class="nav-dropdown-link-5 w-dropdown-link"
-                                >Aluminium</a
+                                >Aluminum</a
                               ><a href="/windows/steel-windows" class="nav-dropdown-link-5 w-dropdown-link">Steel</a
                               ><a href="/windows/aluminum-clad-windows" class="nav-dropdown-link-5 w-dropdown-link"
                                 >Aluminum Clad</a
@@ -799,7 +799,7 @@
                               ><a href="/doors/fiberglass-doors" class="nav-dropdown-link-5 w-dropdown-link"
                                 >Fiberglass</a
                               ><a href="/doors/wood-doors" class="nav-dropdown-link-5 w-dropdown-link">Wood</a
-                              ><a href="/doors/aluminum-doors" class="nav-dropdown-link-5 w-dropdown-link">Aluminium</a
+                              ><a href="/doors/aluminum-doors" class="nav-dropdown-link-5 w-dropdown-link">Aluminum</a
                               ><a href="/doors/steel-doors" class="nav-dropdown-link-5 w-dropdown-link">Steel</a>
                             </nav>
                           </div>
@@ -1936,7 +1936,7 @@
               <div class="f-margin-bottom-129">
                 <h5 class="f-h5-heading">Vinyl Windows</h5>
                 <div class="rich-text-block-10 w-richtext">
-                  <p><strong>Full lifetime</strong><strong> </strong>transferable warranty on parts and labor</p>
+                  <p><strong>Full lifetime transferable warranty</strong> on parts and labor.</p>
                 </div>
               </div>
             </div>
@@ -1944,14 +1944,14 @@
               <div class="f-margin-bottom-129">
                 <h5 class="f-h5-heading">Manufacturer&#x27;s warranty on glass and frame</h5>
               </div>
-              <p class="f-paragraph-large-2"><br /><strong>Lifetime</strong></p>
+              <p class="f-paragraph-large-2"><strong>Lifetime coverage</strong>.</p>
             </div>
             <div class="f-feature-card-filled">
               <div class="f-margin-bottom-129">
-                <h5 class="f-h5-heading">All Other Parts<br />‍</h5>
+                <h5 class="f-h5-heading">All Other Parts</h5>
               </div>
               <p class="f-paragraph-large-2">
-                <strong><br />10 Years</strong> Warranty
+                <strong>10-year warranty</strong>.
               </p>
             </div>
           </div>
@@ -2384,7 +2384,7 @@
                         <a href="/glossary" class="footer-item-link w-inline-block"><div>Glossary</div></a>
                       </li>
                       <li class="footer-column-item">
-                        <a href="/contacts" class="footer-item-link w-inline-block"><div>Contacts Us</div></a>
+                        <a href="/contacts" class="footer-item-link w-inline-block"><div>Contact Us</div></a>
                       </li>
                       <li class="footer-column-item">
                         <a href="/testimonials" class="footer-item-link w-inline-block"><div>Testimonials</div></a>

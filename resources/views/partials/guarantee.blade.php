@@ -19,37 +19,37 @@
           <div class="w-layout-grid f-grid-three-column-2">
             <div class="f-feature-card-filled">
               <div class="f-margin-bottom-129">
-                <h5 class="f-h5-heading">{{ $isDoorGuarantee ? 'Entry & Fiberglass Doors' : 'Vinyl windows' }}<br />‍</h5>
+                <h5 class="f-h5-heading">{{ $isDoorGuarantee ? 'Entry & Fiberglass Doors' : 'Vinyl Windows' }}</h5>
               </div>
               <p class="f-paragraph-large-2">
                 @if($isDoorGuarantee)
                   Manufacturer-backed coverage for the selected door, glass, and components.
                 @else
-                  <strong><br />Full lifetime</strong> transferable warranty on parts and labor
+                  <strong>Full lifetime transferable warranty</strong> on parts and labor.
                 @endif
               </p>
             </div>
             <div class="f-feature-card-filled">
               <div class="f-margin-bottom-129">
-                <h5 class="f-h5-heading">{{ $isDoorGuarantee ? 'Patio & Multi-Panel Doors' : 'Aluminum Wood clad, fiberglass, fiberglass clad' }}</h5>
+                <h5 class="f-h5-heading">{{ $isDoorGuarantee ? 'Patio & Multi-Panel Doors' : 'Aluminum, Wood-Clad, Fiberglass, and Fiberglass-Clad Windows' }}</h5>
               </div>
               <p class="f-paragraph-large-2">
                 @if($isDoorGuarantee)
                   Coverage options for glass, frames, hardware, and operating components.
                 @else
-                  <br />Offer <strong>20 year</strong> on glass.
+                  <strong>20-year warranty</strong> on glass.
                 @endif
               </p>
             </div>
             <div class="f-feature-card-filled">
               <div class="f-margin-bottom-129">
-                <h5 class="f-h5-heading">{{ $isDoorGuarantee ? 'Installation & Service' : 'All Other Parts' }}<br />‍</h5>
+                <h5 class="f-h5-heading">{{ $isDoorGuarantee ? 'Installation & Service' : 'All Other Parts' }}</h5>
               </div>
               <p class="f-paragraph-large-2">
                 @if($isDoorGuarantee)
                   Clear installation scope and a final operation check before completion.
                 @else
-                  <strong><br />10&nbsp;Years</strong> Warranty
+                  <strong>10-year warranty</strong>.
                 @endif
               </p>
             </div>
@@ -57,7 +57,7 @@
           <p class="f-paragraph-large-2 dsaf">
             {{ $isDoorGuarantee
               ? 'We explain the manufacturer warranty included with your selected door before ordering.'
-              : "Manufacturer's warranty on glass and frame - lifetime**" }}
+              : 'Lifetime manufacturer warranty on glass and frames.' }}
           </p>
         </div>
       </div>

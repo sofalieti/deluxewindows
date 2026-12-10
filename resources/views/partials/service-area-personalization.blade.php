@@ -1,4 +1,5 @@
 @once
+@php($generalAreaPhone = ['name' => 'Bay Area', 'phone_display' => site_phone_display(), 'phone_tel' => site_phone_tel()])
 <div id="townPicker" class="town-picker" hidden aria-hidden="true">
   <div class="town-picker__backdrop" data-town-close></div>
   <div class="town-picker__dialog" role="dialog" aria-modal="true" aria-labelledby="townPickerTitle">
@@ -6,6 +7,9 @@
       <span aria-hidden="true">&times;</span>
     </button>
     <h2 id="townPickerTitle" class="town-picker__title">Which town?</h2>
+    <button type="button" class="town-picker__town town-picker__region" data-town-slug="bay-area">
+      Bay Area <span>Use our main number</span>
+    </button>
     <input class="town-picker__search" type="search" data-town-search placeholder="Search towns" autocomplete="off" />
     <div class="town-picker__list" data-town-list></div>
   </div>
@@ -20,6 +24,8 @@
     var CACHE_KEY = 'dw_service_area_phones_v6';
     var CITY_COOKIE = 'dw_city';
     var CITY_FOR_COOKIE = 'dw_city_for';
+    var BAY_AREA = 'bay-area';
+    var general = @json($generalAreaPhone);
     var activeSlug = '';
     var tableCache = null;
 
@@ -209,7 +215,7 @@
       }
     }
 
-    function applyPhone(city) {
+    function applyPhone(city, isGeneral) {
       // Single number spots (mobile hero promo, bottom CTA) swap in place.
       var links = document.querySelectorAll('[data-area-phone]');
       for (var i = 0; i < links.length; i++) {
@@ -219,6 +225,15 @@
         }
       }
       setText('[data-area-phone-number]', city.phone_display);
+      setText('[data-area-mobile-picker]', isGeneral ? 'Choose a town' : 'Not your town?');
+      reveal('[data-area-mobile-picker]');
+
+      reveal('[data-area-phones]');
+      if (isGeneral) {
+        conceal('[data-header-phone-local], [data-area-phones-local], [data-area-phones-local-wrap]');
+        reveal('[data-area-phones-general], [data-area-phones-general-wrap], [data-area-phones-general-picker]');
+        return;
+      }
 
       var headerLocals = document.querySelectorAll('[data-header-phone-local]');
       for (var h = 0; h < headerLocals.length; h++) {
@@ -240,28 +255,35 @@
       setText('[data-area-phones-local-label]', city.name);
       reveal('[data-area-phones-local]');
       reveal('[data-area-phones-local-wrap]');
-      reveal('[data-area-phones]');
-      conceal('[data-area-phones-general]');
+      conceal('[data-area-phones-general], [data-area-phones-general-wrap]');
     }
 
     function applyTown(slug, city) {
       activeSlug = slug;
+      var isGeneral = slug === BAY_AREA;
       applyAreaLabel(city.name);
-      applyPhone(city);
+      applyPhone(city, isGeneral);
       document.querySelectorAll('[data-project-town-count]').forEach(function (badge) {
+        if (isGeneral) {
+          badge.hidden = true;
+          badge.textContent = '';
+          return;
+        }
         var counts = JSON.parse(badge.dataset.projectTownCounts);
         var count = Object.prototype.hasOwnProperty.call(counts, slug) ? counts[slug] : 0;
         badge.textContent = count.toLocaleString('en-US') + ' in ' + city.name;
         badge.hidden = false;
       });
-      document.documentElement.dataset.activeServiceTown = slug;
-      document.dispatchEvent(new CustomEvent('dw:town-change', { detail: { slug: slug } }));
+      if (isGeneral) delete document.documentElement.dataset.activeServiceTown;
+      else document.documentElement.dataset.activeServiceTown = slug;
+      document.dispatchEvent(new CustomEvent('dw:town-change', { detail: { slug: isGeneral ? '' : slug } }));
     }
 
     function rememberCity(slug) {
       var raw = rawCity() || slug;
       setCookie(CITY_COOKIE, slug);
       setCookie(CITY_FOR_COOKIE, raw);
+      if (slug === BAY_AREA) return;
       try {
         localStorage.setItem(STORAGE_KEY, slug);
       } catch (_) {}
@@ -322,18 +344,23 @@
       modal.removeAttribute('hidden');
       modal.setAttribute('aria-hidden', 'false');
       document.body.classList.add('town-picker-open');
+      var region = modal.querySelector('[data-town-slug="bay-area"]');
+      if (activeSlug === BAY_AREA) region.setAttribute('aria-current', 'true');
+      else region.removeAttribute('aria-current');
       var search = modal.querySelector('[data-town-search]');
-      if (search) search.value = '';
+      if (search) {
+        search.value = '';
+        search.focus();
+      }
       loadTable().then(function (table) {
         tableCache = table;
-        renderTowns(table, '');
-        if (search) search.focus();
+        renderTowns(table, search ? search.value : '');
       });
     }
 
     function chooseTown(slug) {
       var table = tableCache;
-      var city = table && table.cities ? table.cities[slug] : null;
+      var city = slug === BAY_AREA ? general : (table && table.cities ? table.cities[slug] : null);
       if (!city) return;
       rememberCity(slug);
       applyTown(slug, city);
@@ -369,6 +396,10 @@
     function run() {
       var raw = utmCity();
       if (!raw) return;
+      if (raw === BAY_AREA) {
+        applyTown(BAY_AREA, general);
+        return;
+      }
 
       var platform = platformHint();
 

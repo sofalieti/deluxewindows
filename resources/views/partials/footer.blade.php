@@ -49,7 +49,7 @@
                       </li>
                       <li class="footer-column-item">
                         <a href="/contacts" class="footer-item-link w-inline-block"
-                          ><div>Contacts Us</div></a
+                          ><div>Contact Us</div></a
                         >
                       </li>
                       <li class="footer-column-item">

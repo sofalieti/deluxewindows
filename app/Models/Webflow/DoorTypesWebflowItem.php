@@ -21,4 +21,19 @@ class DoorTypesWebflowItem extends Model
             'is_draft' => 'boolean',
         ];
     }
+
+    public function publicFieldData(): array
+    {
+        $fields = $this->field_data ?? [];
+
+        if (($fields['slug'] ?? null) === 'italwindows-aluminium-doors') {
+            foreach (['name', 'seo-title', 'opengraph-title', 'property-listing---about'] as $key) {
+                if (is_string($fields[$key] ?? null)) {
+                    $fields[$key] = str_replace('Italwindows Aluminium Doors', 'Italwindows Aluminum Doors', $fields[$key]);
+                }
+            }
+        }
+
+        return $fields;
+    }
 }

@@ -95,7 +95,19 @@ class ClassicSiteController extends Controller
                 $wSlug = $fd['slug'] ?? '';
                 $wName = $fd['name'] ?? '';
                 $wImage = $this->extractImageUrl($fd, ['property-listing---featured-image']);
-                $wSummary = $fd['property-listing---excerpt'] ?? '';
+                // Older Webflow imports may still contain the original copy.
+                $excerpt = (string) ($fd['property-listing---excerpt'] ?? '');
+                $wSummary = match ($excerpt) {
+                    'Aluminium clad windows are durable. All aluminum clad windows are listed below.' =>
+                        'Aluminum-clad windows are durable. All aluminum-clad windows are listed below.',
+                    'Aluminium windows are strong, slim, and versatile. All aluminum windows are listed below.' =>
+                        'Aluminum windows are strong, slim, and versatile. All aluminum windows are listed below.',
+                    'Fiberglass is durable, low-maintenance, and pairs well with wood interiors. All fiberglass win' =>
+                        'Fiberglass is durable, low-maintenance, and pairs well with wood interiors.',
+                    'Stainless steel profiles stand out with polished, weather-resistant finishes.' =>
+                        'Steel window frames offer slim profiles and clean sightlines.',
+                    default => $excerpt,
+                };
 
                 return $wSlug !== ''
                     ? ['name' => $wName, 'slug' => $wSlug, 'image' => $wImage ?? '', 'summary' => $wSummary]
@@ -1110,7 +1122,7 @@ class ClassicSiteController extends Controller
 
         $doorTypes = $brand->webflowReferences('doors-type-marvin')
             ->map(function ($dt) {
-                $fd = is_array($dt->field_data) ? $dt->field_data : [];
+                $fd = $dt->publicFieldData();
                 $dtSlug = $fd['slug'] ?? '';
                 $dtName = $fd['name'] ?? '';
                 $dtImage = $this->extractImageUrl($fd, [
@@ -1205,7 +1217,7 @@ class ClassicSiteController extends Controller
 
         $doorTypes = $brand->webflowReferences('doors-type-marvin')
             ->map(function ($dt) {
-                $fd = is_array($dt->field_data) ? $dt->field_data : [];
+                $fd = $dt->publicFieldData();
                 $dtSlug = $fd['slug'] ?? '';
                 $dtName = $fd['name'] ?? '';
                 $dtImage = $this->extractImageUrl($fd, [
@@ -1386,7 +1398,7 @@ class ClassicSiteController extends Controller
 
         abort_if(! $doorType, 404);
 
-        $fieldData = is_array($doorType->field_data ?? null) ? $doorType->field_data : [];
+        $fieldData = $doorType->publicFieldData();
 
         $name = $fieldData['name'] ?? 'Door Type';
         $about = WebflowRichTextNormalizer::removeEmbeddedH1(
@@ -1430,7 +1442,7 @@ class ClassicSiteController extends Controller
         // Sibling door types of the same brand (for the "explore" grid).
         $doorTypes = $parentBrand->webflowReferences('doors-type-marvin')
             ->map(function ($dt) use ($slug) {
-                $fd = is_array($dt->field_data) ? $dt->field_data : [];
+                $fd = $dt->publicFieldData();
                 $dtSlug = $fd['slug'] ?? '';
 
                 return $dtSlug !== '' && $dtSlug !== $slug

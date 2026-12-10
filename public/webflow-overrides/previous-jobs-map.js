@@ -205,7 +205,9 @@
       map.fitBounds(area, 28);
     }
     function focusTown(event) {
-      const center = towns[event.detail.slug]?.center;
+      const { slug } = event.detail;
+      if (!slug) return reset();
+      const center = towns[slug]?.center;
       if (!center) return;
       info.close();
       map.setCenter(center);

@@ -189,9 +189,11 @@ test('the hero keeps a single town number and a quiet town switch once the city 
 
     expect($home)->toContain('Not your town?')
         ->toMatch('/data-area-phones-local-wrap\s+hidden/')
+        ->toContain('data-area-phones-general-picker data-open-town-picker hidden')
         ->toContain('id="townPicker"')
         ->toContain('dw_city')
-        ->toContain('Which town?');
+        ->toContain('Which town?')
+        ->toMatch('/data-town-slug="bay-area"[\s\S]+?Bay Area[\s\S]+?data-town-search/');
 
     $oakland = get('/window-replacement/oakland')->assertOk()->getContent();
 
@@ -202,6 +204,7 @@ test('the hero keeps a single town number and a quiet town switch once the city 
     }
 
     expect($oakland)->not->toMatch('/data-area-phones-local-wrap\s+hidden/')
+        ->not->toContain('area-phones__item--local')
         ->and($oakland)->toContain('Not your town?');
 });
 

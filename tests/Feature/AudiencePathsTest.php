@@ -18,7 +18,8 @@ test('the homepage project chooser is shown to everyone', function () {
         ->toContain('href="/for/builders"')
         ->toContain('Who We Serve')
         ->toContain('dropdown-who-menu')
-        ->toContain('Write your own')
+        ->toContain('Tell us about your project, in your own words')
+        ->toContain('/webflow-assets/images/project-sketch.svg')
         ->toContain('data-open-who-own')
         ->toContain('Who: Write your own')
         ->toContain('class="bing-hide"');

@@ -1007,7 +1007,7 @@
                               ><a
                                 href="/windows/aluminum-windows"
                                 class="nav-dropdown-link-5 w-dropdown-link"
-                                >Aluminium</a
+                                >Aluminum</a
                               ><a
                                 href="/windows/steel-windows"
                                 class="nav-dropdown-link-5 w-dropdown-link"
@@ -1147,7 +1147,7 @@
                               ><a
                                 href="/doors/aluminum-doors"
                                 class="nav-dropdown-link-5 w-dropdown-link"
-                                >Aluminium</a
+                                >Aluminum</a
                               ><a
                                 href="/doors/steel-doors"
                                 class="nav-dropdown-link-5 w-dropdown-link"

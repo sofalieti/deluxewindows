@@ -43,6 +43,7 @@
     <span class="bing-hide">{{ $buttonLabel }}</span>
     <span class="bing-only">Get My 3+ Discount Estimate</span>
   </button>
+  <div class="area-phones__mobile">
   <a
     href="tel:{{ $heroPhoneTel }}"
     class="hero-mobile-promo__phone"
@@ -56,6 +57,8 @@
       </svg>
     </span>
   </a>
+    @include('partials.mobile-town-picker-button')
+  </div>
   @if(!empty($showBrands))
     @include('partials.hero-brands', ['heroBrandsPlacement' => 'promo'])
   @endif

@@ -27,13 +27,12 @@
         </a>
       @endforeach
       <button type="button" class="who-card who-card--own" data-open-who-own aria-haspopup="dialog" aria-controls="whoOwnModal">
-        <span class="who-card__art who-card__art--own">
-          <span class="who-card__own-kicker">Your words</span>
-          <span class="who-card__own-line">Tell us who you are</span>
+        <span class="who-card__art">
+          <img src="/webflow-assets/images/project-sketch.svg" class="image cover-image who-card__image" width="640" height="480" loading="lazy" alt="" />
         </span>
         <span class="who-card__body">
-          <span class="display-5 mid">Write your own</span>
-          <span class="paragraph-49">None of these quite fit. Describe the project in your own words.</span>
+          <span class="display-5 mid">Tell us about your project, in your own words</span>
+          <span class="paragraph-49">Send us a short note.</span>
         </span>
       </button>
     </div>
@@ -44,8 +43,8 @@
   <div class="mobile-estimate-modal__backdrop" data-close-who-own></div>
   <div class="mobile-estimate-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="whoOwnTitle">
     <button type="button" class="mobile-estimate-modal__close" data-close-who-own aria-label="Close form">×</button>
-    <h3 id="whoOwnTitle" class="mobile-estimate-modal__title">Write your own</h3>
-    <p class="who-own-modal__copy">A short note is enough. It is saved with the other requests.</p>
+    <h3 id="whoOwnTitle" class="mobile-estimate-modal__title">Tell us about your project</h3>
+    <p class="who-own-modal__copy">A short note is enough. Tell us what you’re planning.</p>
     <div class="mobile-estimate-modal__form-wrap w-form">
       <form class="mobile-estimate-modal__form js-laravel-lead-form" method="post" action="{{ route('contact.submit') }}" data-form-id="Who: Write your own">
         @csrf
@@ -72,8 +71,8 @@
             </div>
           </div>
           <div data-estimate-message>
-            <label class="mobile-estimate-modal__label" for="who-own-message">Your situation</label>
-            <textarea id="who-own-message" name="Message" maxlength="3000" required placeholder="Who you are and what you need" class="w-input" rows="4"></textarea>
+            <label class="mobile-estimate-modal__label" for="who-own-message">Your project</label>
+            <textarea id="who-own-message" name="Message" maxlength="3000" required placeholder="What are you planning?" class="w-input" rows="4"></textarea>
           </div>
         </div>
         <div class="primary-button space-between-v1">

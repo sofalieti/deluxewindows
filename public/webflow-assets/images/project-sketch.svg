@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <linearGradient id="desk" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#214f78"/>
+      <stop offset="1" stop-color="#102c4a"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#92bbd7" stroke-opacity=".15"/>
+    </pattern>
+    <pattern id="paper" width="15" height="15" patternUnits="userSpaceOnUse">
+      <path d="M15 0H0V15" fill="none" stroke="#a9bbbd" stroke-opacity=".3"/>
+    </pattern>
+  </defs>
+  <path fill="url(#desk)" d="M0 0h640v480H0z"/>
+  <path fill="url(#grid)" d="M0 0h640v480H0z"/>
+  <path d="M69 356h102m-79 14h56m321-271h111m-87 14h87" stroke="#8fbbda" stroke-opacity=".55" fill="none"/>
+  <g transform="rotate(-9 314 237)">
+    <rect x="139" y="71" width="364" height="343" rx="8" fill="#081d32" opacity=".55"/>
+    <rect x="129" y="60" width="364" height="343" rx="8" fill="#f3edde"/>
+    <path d="M155 88h308v287H155z" fill="url(#paper)"/>
+    <path d="M165 109h79m-79 10h49m173 238h58m-43 9h43" fill="none" stroke="#53778a" stroke-width="2" opacity=".65"/>
+    <path d="M195 163h227v146H195z" fill="#dbe9e9" stroke="#224b65" stroke-width="3"/>
+    <path d="M204 172h209v128H204zM308 172v128m-104-64h209" fill="none" stroke="#224b65" stroke-width="2"/>
+    <path d="m212 222 44-44m-27 49 42-42m45 104 45-45m-26 48 32-32" fill="none" stroke="#79a2b3" stroke-width="2"/>
+    <path d="M195 147v-11m227 11v-11m-223 5h219m-214-4-5 4 5 4m209-8 5 4-5 4M178 163h-11m11 146h-11m5-141v136m-4-131 4-5 4 5m-8 126 4 5 4-5" fill="none" stroke="#56778a" stroke-width="1.5"/>
+    <path d="M186 314h245v8H186z" fill="#224b65"/>
+    <path d="M192 344c29-2 51-2 67 0m-67 13c24-3 40-3 54-2" stroke="#53778a" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <circle cx="431" cy="104" r="13" fill="#e9b05d"/>
+    <path d="m426 104 4 4 6-8" fill="none" stroke="#3b3426" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(417 373) rotate(-52)">
+    <rect x="8" y="-8" width="195" height="19" rx="5" fill="#091e33" opacity=".5"/>
+    <path d="M1 0 27-9v18z" fill="#e8cfaa"/>
+    <path d="m1 0 8-3v6z" fill="#15283a"/>
+    <path d="M27-9h165v18H27z" fill="#ffb965"/>
+    <path d="M27 3h165v6H27z" fill="#d48b3a"/>
+    <path d="M183-9h13v18h-13z" fill="#c2d2d7"/>
+    <path d="M196-9h7a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-7z" fill="#c8796e"/>
+  </g>
+</svg>

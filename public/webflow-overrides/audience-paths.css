@@ -94,35 +94,19 @@ button.who-card {
   color: #1b73bb;
 }
 
-.who-card__art--own {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-  aspect-ratio: 4 / 3;
-  padding: 22px;
-  background: #123f72;
-  color: #fff;
-}
-
-.who-card__own-kicker {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #ffb547;
-}
-
-.who-card__own-line {
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 600;
+.who-card--own .who-card__art {
+  display: block;
+  width: 100%;
 }
 
 .who-card--own .who-card__body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+}
+
+.who-card--own:focus-visible {
+  outline: 2px solid #0f4d89;
+  outline-offset: 4px;
 }
 
 .who-own-modal__copy {

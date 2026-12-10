@@ -195,7 +195,7 @@ final class HomeConceptContent
             'nav' => $nav,
             'footerLinks' => [
                 'About Us' => '/about', 'Windows' => '/windows', 'Doors' => '/doors', 'Brands' => '/brands',
-                'Glossary' => '/glossary', 'Contacts Us' => '/contacts', 'Testimonials' => '/testimonials',
+                'Glossary' => '/glossary', 'Contact Us' => '/contacts', 'Testimonials' => '/testimonials',
                 'Financing' => '/financing', 'FAQs' => '/faq', 'Privacy Policy' => '/privacy-policy', 'Terms of Use' => '/terms',
             ],
             'images' => [

@@ -55,15 +55,18 @@
       <span class="bing-hide">Book a consultation</span>
       <span class="bing-only">Get my {{ bing_offer_percent() }}% OFF estimate</span>
     </button>
-    <a
-      href="tel:{{ $phoneTel }}"
-      class="hero-nm__cta hero-nm__cta--call"
-      data-area-phone
-      data-phone-source="hero-new-mobile"
-      aria-label="Call {{ $phoneDisplay }}"
-    >
-      Call <span data-area-phone-number>{{ $phoneDisplay }}</span>
-    </a>
+    <div class="area-phones__mobile">
+      <a
+        href="tel:{{ $phoneTel }}"
+        class="hero-nm__cta hero-nm__cta--call"
+        data-area-phone
+        data-phone-source="hero-new-mobile"
+        aria-label="Call {{ $phoneDisplay }}"
+      >
+        Call <span data-area-phone-number>{{ $phoneDisplay }}</span>
+      </a>
+      @include('partials.mobile-town-picker-button')
+    </div>
   </div>
 
   @if(!empty($heroBrandsOverlay))
