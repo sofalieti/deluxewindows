@@ -455,9 +455,9 @@
 
   // Who Are You cards stay on the same Microsoft click. The next page
   // keeps msclkid, the utm fields, and the audience preview from this visit.
+  // The Bing layout is now shown to everyone, so this follows the real click.
   (function () {
-    const html = document.documentElement;
-    if (!html.classList.contains("dw-bing")) return;
+    if (!window.DeluxeAudience || !window.DeluxeAudience.bing) return;
 
     const KEYS = [
       "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",

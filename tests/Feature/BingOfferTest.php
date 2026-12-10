@@ -2,11 +2,12 @@
 
 use Illuminate\Support\Facades\File;
 
-test('home keeps the regular copy and adds the Bing-only offer behind html.dw-bing', function () {
+test('home renders the Bing page for every visitor', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)
         ->toContain("html.classList.add('dw-bing')")
+        ->not->toContain("if (bing) html.classList.add('dw-bing')")
         ->toContain('<span class="bing-hide">40% Off — Limited Time</span>')
         ->toContain('40% Off on 3+ Windows or Doors')
         ->toContain('hero-form-offer-footer__note bing-hide">Best for projects with 4+ windows')
@@ -41,7 +42,7 @@ test('a Google click always wins over a stored Bing click', function () {
         ->and($googleStored)->toBeLessThan($bingStored);
 });
 
-test('Bing-only copy is hidden for everyone else', function () {
+test('Bing copy stays hidden until the page marks itself as the Bing layout', function () {
     $css = File::get(public_path('webflow-overrides/bing-offer.css'));
 
     expect($css)

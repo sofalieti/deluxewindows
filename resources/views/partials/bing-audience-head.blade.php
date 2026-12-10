@@ -1,9 +1,9 @@
 {{--
-  Marks Microsoft Ads (Bing) visitors with html.dw-bing before first paint so the
-  Bing-only offer copy (.bing-only / .bing-hide) never flashes for anyone else.
-  A Google Ads click on the current URL or in the stored last touch always wins:
-  those visitors keep the regular pages. ?audience=bing previews the Bing view for
-  this tab without touching attribution; ?audience=default clears the preview.
+  The Bing page is now the page for everyone: html.dw-bing is set before first
+  paint so .bing-only / .bing-hide never flash the old copy.
+  window.DeluxeAudience.bing stays the real Microsoft click. A Google Ads click
+  still wins that flag, so audience links are not rewritten as Bing.
+  ?audience=bing previews nothing extra now; it only keeps the old preview flag.
 --}}
 <script>
   (function () {
@@ -64,6 +64,6 @@
     if (preview === 'bing') bing = true;
 
     window.DeluxeAudience = { bing: bing };
-    if (bing) html.classList.add('dw-bing');
+    html.classList.add('dw-bing');
   })();
 </script>
