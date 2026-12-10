@@ -1,0 +1,154 @@
+.area-phones__town-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 240px;
+  min-width: min(100%, 240px);
+  max-width: 100%;
+}
+
+.area-phones__town-wrap[hidden] {
+  display: none !important;
+}
+
+.area-phones__town-wrap .area-phones__item {
+  width: 100%;
+}
+
+.area-phones__town {
+  margin: 7px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.area-phones__town:hover,
+.area-phones__town:focus-visible {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.area-phones__town:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.45);
+  outline-offset: 2px;
+}
+
+.town-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.town-picker[hidden] {
+  display: none !important;
+}
+
+.town-picker__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 24, 40, 0.55);
+}
+
+.town-picker__dialog {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: min(640px, calc(100vh - 48px));
+  display: flex;
+  flex-direction: column;
+  padding: 22px 18px 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(8, 24, 40, 0.28);
+}
+
+.town-picker__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5c6b7a;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.town-picker__title {
+  margin: 0 28px 12px 0;
+  color: #102033;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.town-picker__search {
+  width: 100%;
+  height: 44px;
+  margin: 0 0 10px;
+  padding: 0 12px;
+  border: 1px solid #d5dee7;
+  border-radius: 10px;
+  color: #102033;
+  font-size: 16px;
+}
+
+.town-picker__search:focus {
+  outline: 2px solid #0f4d89;
+  outline-offset: 1px;
+}
+
+.town-picker__list {
+  overflow: auto;
+  min-height: 120px;
+  margin: 0 -6px;
+  padding: 0 6px 4px;
+}
+
+.town-picker__town {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 1px solid #eef2f6;
+  background: transparent;
+  color: #102033;
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.town-picker__town:hover,
+.town-picker__town:focus-visible {
+  background: #f3f7fb;
+}
+
+.town-picker__town[aria-current="true"] {
+  color: #0f4d89;
+  font-weight: 700;
+}
+
+.town-picker__empty {
+  margin: 16px 8px;
+  color: #5c6b7a;
+  font-size: 14px;
+}
+
+body.town-picker-open {
+  overflow: hidden;
+}

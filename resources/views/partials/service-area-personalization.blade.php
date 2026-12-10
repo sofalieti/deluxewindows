@@ -1,4 +1,15 @@
 @once
+<div id="townPicker" class="town-picker" hidden aria-hidden="true">
+  <div class="town-picker__backdrop" data-town-close></div>
+  <div class="town-picker__dialog" role="dialog" aria-modal="true" aria-labelledby="townPickerTitle">
+    <button type="button" class="town-picker__close" data-town-close aria-label="Close">
+      <span aria-hidden="true">&times;</span>
+    </button>
+    <h2 id="townPickerTitle" class="town-picker__title">Which town?</h2>
+    <input class="town-picker__search" type="search" data-town-search placeholder="Search towns" autocomplete="off" />
+    <div class="town-picker__list" data-town-list></div>
+  </div>
+</div>
 <script>
   (function () {
     // Visitors arriving from a geo targeted ad carry ?utm_city=.
@@ -7,6 +18,10 @@
     var ENDPOINT = @json(route('service-area-phones'));
     var STORAGE_KEY = 'lead_param_utm_city';
     var CACHE_KEY = 'dw_service_area_phones_v6';
+    var CITY_COOKIE = 'dw_city';
+    var CITY_FOR_COOKIE = 'dw_city_for';
+    var activeSlug = '';
+    var tableCache = null;
 
     function storageGet(key) {
       try {
@@ -33,10 +48,34 @@
       return value;
     }
 
-    function utmCity() {
+    function getCookie(name) {
+      try {
+        var match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.$?*|{}()[\]\\/+^]/g, '\\$1') + '=([^;]*)'));
+        return match ? decodeURIComponent(match[1]) : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function setCookie(name, value) {
+      try {
+        var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = name + '=' + encodeURIComponent(value) + '; path=/; max-age=31536000; SameSite=Lax' + secure;
+      } catch (_) {}
+    }
+
+    function rawCity() {
       var fromUrl = unwrapUtmCity(queryParam('utm_city'));
       if (fromUrl) return fromUrl;
       return unwrapUtmCity(storageGet(STORAGE_KEY));
+    }
+
+    function utmCity() {
+      var raw = rawCity();
+      var picked = unwrapUtmCity(getCookie(CITY_COOKIE));
+      var pickedFor = unwrapUtmCity(getCookie(CITY_FOR_COOKIE));
+      if (picked && (!raw || raw === picked || raw === pickedFor)) return picked;
+      return raw;
     }
 
     function platformHint() {
@@ -163,6 +202,13 @@
       }
     }
 
+    function conceal(selector) {
+      var nodes = document.querySelectorAll(selector);
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].setAttribute('hidden', '');
+      }
+    }
+
     function applyPhone(city) {
       // Single number spots (mobile hero promo, bottom CTA) swap in place.
       var links = document.querySelectorAll('[data-area-phone]');
@@ -182,7 +228,7 @@
       setText('[data-header-phone-local-number]', city.phone_display);
       reveal('[data-header-phone-local]');
 
-      // Hero shows the general and the local number together. The mobile header keeps only the local one.
+      // Once the town is known the hero keeps only that number.
       var locals = document.querySelectorAll('[data-area-phones-local]');
       for (var j = 0; j < locals.length; j++) {
         locals[j].setAttribute('href', 'tel:' + city.phone_tel);
@@ -193,8 +239,120 @@
       setText('[data-area-phones-local-number]', city.phone_display);
       setText('[data-area-phones-local-label]', city.name);
       reveal('[data-area-phones-local]');
+      reveal('[data-area-phones-local-wrap]');
       reveal('[data-area-phones]');
+      conceal('[data-area-phones-general]');
     }
+
+    function rememberCity(slug) {
+      var raw = rawCity() || slug;
+      setCookie(CITY_COOKIE, slug);
+      setCookie(CITY_FOR_COOKIE, raw);
+      try {
+        localStorage.setItem(STORAGE_KEY, slug);
+      } catch (_) {}
+    }
+
+    function picker() {
+      return document.getElementById('townPicker');
+    }
+
+    function closePicker() {
+      var modal = picker();
+      if (!modal) return;
+      modal.setAttribute('hidden', '');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('town-picker-open');
+    }
+
+    function cityRows(table) {
+      var cities = (table && table.cities) || {};
+      return Object.keys(cities).map(function (slug) {
+        return { slug: slug, city: cities[slug] };
+      }).filter(function (row) {
+        return row.city && row.city.name;
+      }).sort(function (a, b) {
+        return a.city.name.localeCompare(b.city.name);
+      });
+    }
+
+    function renderTowns(table, query) {
+      var list = document.querySelector('[data-town-list]');
+      if (!list) return;
+      var needle = String(query || '').trim().toLowerCase();
+      list.textContent = '';
+      var rows = cityRows(table).filter(function (row) {
+        return !needle || row.city.name.toLowerCase().indexOf(needle) !== -1;
+      });
+      if (!rows.length) {
+        var empty = document.createElement('p');
+        empty.className = 'town-picker__empty';
+        empty.textContent = 'No matching town.';
+        list.appendChild(empty);
+        return;
+      }
+      rows.forEach(function (row) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'town-picker__town';
+        button.setAttribute('data-town-slug', row.slug);
+        if (row.slug === activeSlug) button.setAttribute('aria-current', 'true');
+        button.textContent = row.city.name;
+        list.appendChild(button);
+      });
+    }
+
+    function openPicker() {
+      var modal = picker();
+      if (!modal) return;
+      modal.removeAttribute('hidden');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('town-picker-open');
+      var search = modal.querySelector('[data-town-search]');
+      if (search) search.value = '';
+      loadTable().then(function (table) {
+        tableCache = table;
+        renderTowns(table, '');
+        if (search) search.focus();
+      });
+    }
+
+    function chooseTown(slug) {
+      var table = tableCache;
+      var city = table && table.cities ? table.cities[slug] : null;
+      if (!city) return;
+      activeSlug = slug;
+      rememberCity(slug);
+      applyAreaLabel(city.name);
+      applyPhone(city);
+      closePicker();
+    }
+
+    document.addEventListener('click', function (event) {
+      var open = event.target && event.target.closest ? event.target.closest('[data-open-town-picker]') : null;
+      if (open) {
+        event.preventDefault();
+        openPicker();
+        return;
+      }
+      var town = event.target && event.target.closest ? event.target.closest('[data-town-slug]') : null;
+      if (town) {
+        chooseTown(town.getAttribute('data-town-slug'));
+        return;
+      }
+      if (event.target && event.target.closest && event.target.closest('[data-town-close]')) {
+        closePicker();
+      }
+    });
+
+    document.addEventListener('input', function (event) {
+      if (!event.target || !event.target.matches || !event.target.matches('[data-town-search]')) return;
+      renderTowns(tableCache, event.target.value);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closePicker();
+    });
 
     function run() {
       var raw = utmCity();
@@ -206,6 +364,7 @@
         var match = resolve(table, raw, platform);
         if (!match) return;
 
+        activeSlug = match.slug;
         applyAreaLabel(match.city.name);
         applyPhone(match.city);
       });

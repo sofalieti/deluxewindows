@@ -184,6 +184,27 @@ test('the lookup endpoint only publishes cities that have a local number', funct
     $response->assertHeader('cache-control', 'max-age=86400, public, s-maxage=86400');
 });
 
+test('the hero keeps a single town number and a quiet town switch once the city is known', function () {
+    $home = get('/')->assertOk()->getContent();
+
+    expect($home)->toContain('Not your town?')
+        ->toMatch('/data-area-phones-local-wrap\s+hidden/')
+        ->toContain('id="townPicker"')
+        ->toContain('dw_city')
+        ->toContain('Which town?');
+
+    $oakland = get('/window-replacement/oakland')->assertOk()->getContent();
+
+    preg_match_all('/<a\b[^>]*data-area-phones-general[^>]*>/', $oakland, $general);
+    expect($general[0])->not->toBeEmpty();
+    foreach ($general[0] as $tag) {
+        expect($tag)->toContain('hidden');
+    }
+
+    expect($oakland)->not->toMatch('/data-area-phones-local-wrap\s+hidden/')
+        ->and($oakland)->toContain('Not your town?');
+});
+
 test('a city page advertises the local number in place of the general one', function () {
     $response = get('/window-replacement/oakland')->assertOk();
 
