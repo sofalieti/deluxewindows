@@ -47,15 +47,4 @@
           </div>
         </div>
       </div>
-      <div class="previous-jobs-map-section">
-        <div class="title-left---content-right dva"><h2 class="heading-23">Our Previous Jobs</h2></div>
-        <div class="w-embed w-script">
-          <!-- Elfsight Google Maps | Deluxe Windows -->
-          <script src="https://elfsightcdn.com/platform.js" async></script>
-          <div
-            class="elfsight-app-52cd283b-2339-4964-ade7-7ada818548f7"
-            data-elfsight-app-lazy
-            aria-label="Map of our previous installation jobs"
-          ></div>
-        </div>
-      </div>
+      @include('partials.previous-jobs-map')

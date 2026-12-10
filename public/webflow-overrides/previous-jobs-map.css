@@ -1,0 +1,93 @@
+.jobs-map-guide {
+  margin: 0 16px 16px;
+  color: #435b70;
+  text-align: center;
+}
+
+.jobs-map-credit {
+  margin: 8px 16px 0;
+  color: #435b70;
+  font-size: 12px;
+  text-align: right;
+}
+
+.jobs-map-credit a { color: inherit; }
+
+.jobs-map {
+  position: relative;
+  height: clamp(360px, 60vh, 590px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #eaf1f6;
+}
+
+.jobs-map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.jobs-map-status {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 90%;
+  transform: translate(-50%, -50%);
+  color: #173a53;
+  text-align: center;
+  pointer-events: none;
+}
+
+.jobs-map [hidden] { display: none !important; }
+
+.jobs-map-reset {
+  position: absolute;
+  z-index: 1000;
+  top: 12px;
+  right: 12px;
+  padding: 8px 14px;
+  border: 1px solid #c6d5e0;
+  border-radius: 6px;
+  background: #fcfdff;
+  color: #143751;
+  font-weight: 600;
+}
+
+.jobs-map-marker {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #fcfdff;
+  border-radius: 50%;
+  background: #0f4d89;
+  box-shadow: 0 1px 5px #152b4966;
+  color: #fcfdff;
+  font: 700 13px/1 system-ui, sans-serif;
+}
+
+.jobs-map-marker--detail { background: #ad4e12; }
+
+.jobs-map-marker:focus-visible,
+.jobs-map-reset:focus-visible {
+  outline: 2px solid #0f4d89;
+  outline-offset: 3px;
+}
+
+.jobs-map-popup {
+  max-width: 270px;
+  color: #18364e;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+
+.jobs-map-popup ul {
+  max-height: 165px;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.jobs-map-popup small { display: block; margin-top: 8px; }
