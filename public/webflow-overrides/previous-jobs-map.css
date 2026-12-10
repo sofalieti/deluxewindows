@@ -4,13 +4,6 @@
   text-align: center;
 }
 
-.jobs-map-credit {
-  margin: 8px 16px 0;
-  color: #435b70;
-  font-size: 12px;
-  text-align: right;
-}
-
 .jobs-map {
   position: relative;
   height: clamp(360px, 60vh, 590px);
@@ -22,9 +15,34 @@
 .jobs-map-canvas {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
 }
+
+.jobs-map-credit {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  /* Leave the native zoom controls and map attribution unobstructed. */
+  inset-inline-end: 60px;
+  inset-block-end: 28px;
+  box-sizing: border-box;
+  max-inline-size: min(390px, calc(100% - 76px));
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid oklch(0.7 0.1 252 / 0.5);
+  border-radius: 8px;
+  background: oklch(0.37 0.11 252);
+  box-shadow: 0 2px 8px oklch(0.24 0.05 252 / 0.25);
+  color: oklch(0.98 0.008 252);
+  font-size: 12px;
+  line-height: 1.4;
+  text-wrap: pretty;
+  pointer-events: none;
+}
+
+.jobs-map[data-jobs-provider="google"] .jobs-map-credit { display: block; }
 
 .jobs-map-status {
   position: absolute;

@@ -12,7 +12,8 @@ test('public jobs map replaces the old widget wherever certifications are shown'
         ->assertSee('Dashed circles show approximate locations.')
         ->assertSeeInOrder([
             'data-jobs-map-canvas',
-            '*Sold by Felix in his previous capacity working with Bay Area Window Pros.',
+            '<p class="jobs-map-credit">*Sold by Felix in his previous capacity working with Bay Area Window Pros.</p>',
+            '<noscript><p class="jobs-map-status">',
         ], false)
         ->assertDontSee('Postal locations:')
         ->assertDontSee('elfsight-app-52cd283b-2339-4964-ade7-7ada818548f7');
