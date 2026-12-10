@@ -1,4 +1,4 @@
-{"total":5418,"points":[
+{"total":5418,"postalAttribution":{"source":"https://www.geonames.org/","name":"GeoNames","license":"https://creativecommons.org/licenses/by/4.0/","changes":"Postal coordinates filtered, rounded and aggregated with project counts."},"points":[
   {"lat":37.0139,"lng":-121.5773,"count":5,"areas":[{"city":"Gilroy","zip":"95020","count":5}]},
   {"lat":37.1353,"lng":-121.6501,"count":6,"areas":[{"city":"Morgan Hill","zip":"95037","count":6}]},
   {"lat":37.1539,"lng":-121.9816,"count":6,"areas":[{"city":"Los Gatos","zip":"95033","count":6}]},

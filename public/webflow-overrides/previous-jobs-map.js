@@ -5,9 +5,9 @@
   const area = { south: 37.00, west: -123.12, north: 38.82, east: -121.42 };
   const number = new Intl.NumberFormat("en-US");
 
-  function asset(url, stylesheet) {
+  function asset(url) {
     return new Promise((resolve, reject) => {
-      const el = document.createElement(stylesheet ? "link" : "script");
+      const el = document.createElement("script");
       const timer = setTimeout(fail, 7000);
       function fail() {
         clearTimeout(timer);
@@ -19,19 +19,14 @@
         clearTimeout(timer);
         resolve();
       };
-      if (stylesheet) {
-        el.href = url;
-        el.rel = "stylesheet";
-      } else {
-        el.src = url;
-        el.async = true;
-      }
+      el.src = url;
+      el.async = true;
       document.head.append(el);
     });
   }
 
-  function library(path, stylesheet = false) {
-    return cdn.reduce((attempt, base) => attempt.catch(() => asset(base + path, stylesheet)), Promise.reject());
+  function library(path) {
+    return cdn.reduce((attempt, base) => attempt.catch(() => asset(base + path)), Promise.reject());
   }
 
   function googleMaps(key, onAuthFailure) {
@@ -57,7 +52,7 @@
         if (window.google?.maps?.OverlayView) resolve(window.google.maps);
         else fail();
       };
-      asset(url.href, false).catch(fail);
+      asset(url.href).catch(fail);
     });
   }
 
@@ -99,7 +94,7 @@
     });
   }
 
-  function mountGoogle(maps, host, index) {
+  function mountGoogle(maps, host, index, ready) {
     const map = new maps.Map(host, {
       center: { lat: 37.87, lng: -122.27 }, zoom: 8, maxZoom: 18,
       gestureHandling: "cooperative", disableDefaultUI: true, zoomControl: true,
@@ -153,7 +148,8 @@
       markers.forEach((marker) => marker.setMap(null));
       markers = getMarkers(index, map.getZoom()).map((marker) => new Marker(marker));
     }
-    const idle = map.addListener("zoom_changed", render);
+    map.addListener("zoom_changed", render);
+    maps.event.addListenerOnce(map, "tilesloaded", ready);
     function reset() {
       info.close();
       map.fitBounds(area, 28);
@@ -163,7 +159,6 @@
     return {
       reset,
       destroy() {
-        idle.remove();
         info.close();
         markers.forEach((marker) => marker.setMap(null));
         maps.event.clearInstanceListeners(map);
@@ -171,90 +166,53 @@
     };
   }
 
-  async function mountLeaflet(host, index) {
-    await Promise.all([
-      library("leaflet@1.9.4/dist/leaflet.css", true),
-      window.L ? Promise.resolve() : library("leaflet@1.9.4/dist/leaflet.js"),
-    ]);
-    const L = window.L;
-    const map = L.map(host, { scrollWheelZoom: false, maxZoom: 18 });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: "abcd",
-    }).addTo(map);
-    const layer = L.layerGroup().addTo(map);
-    function render() {
-      layer.clearLayers();
-      getMarkers(index, map.getZoom()).forEach(({ position, item, size, text, title, nextZoom }) => {
-        const badge = document.createElement("span");
-        badge.className = "jobs-map-marker" + (item.cluster ? "" : " jobs-map-marker--detail");
-        badge.textContent = text;
-        const marker = L.marker(position, {
-          title,
-          icon: L.divIcon({ className: "", html: badge, iconSize: [size, size] }),
-        }).addTo(layer);
-        marker.getElement()?.setAttribute("aria-label", title);
-        if (nextZoom !== null) {
-          marker.on("click", () => map.setView(position, Math.max(nextZoom, map.getZoom() + 1)));
-        } else {
-          marker.bindPopup(popup(item));
-        }
-      });
-    }
-    function reset() {
-      map.closePopup();
-      map.fitBounds([[area.south, area.west], [area.north, area.east]], { padding: [28, 28] });
-    }
-    reset();
-    map.on("zoomend", render);
-    render();
-    return { reset, destroy: () => map.remove() };
-  }
-
   async function start(root) {
     const status = root.querySelector("[data-jobs-map-status]");
     const reset = root.querySelector("[data-jobs-map-reset]");
+    const host = root.querySelector("[data-jobs-map-canvas]");
+    const guide = root.closest(".previous-jobs-map-section").querySelector("[data-jobs-map-guide]");
+    const key = root.dataset.googleMapsKey;
     status.hidden = false;
-    let host = root.querySelector("[data-jobs-map-canvas]");
     let mounted;
-    let fallback;
-    let index;
+    let tilesTimer;
+    let failed = false;
 
-    function ready(provider) {
-      root.dataset.jobsProvider = provider;
+    function ready() {
+      if (failed) return;
+      clearTimeout(tilesTimer);
+      root.dataset.jobsProvider = "google";
       status.hidden = true;
       reset.hidden = false;
-      reset.onclick = () => mounted.reset();
+      reset.onclick = () => mounted?.reset();
     }
     function unavailable() {
+      if (failed) return;
+      failed = true;
+      clearTimeout(tilesTimer);
+      root.dataset.jobsMapState = "unavailable";
+      delete root.dataset.jobsProvider;
+      reset.hidden = true;
+      host.hidden = true;
+      guide.hidden = true;
       status.hidden = false;
       status.textContent = "The project map is temporarily unavailable.";
-    }
-    function useFallback() {
-      if (fallback || !index) return fallback;
       mounted?.destroy();
-      const newHost = host.cloneNode(false);
-      newHost.removeAttribute("style");
-      host.replaceWith(newHost);
-      host = newHost;
-      fallback = mountLeaflet(host, index).then((rendered) => {
-        mounted = rendered;
-        ready("leaflet");
-      }).catch(unavailable);
-      return fallback;
     }
 
+    if (!key) return unavailable();
     try {
-      const [payload] = await Promise.all([
+      const [payload, maps] = await Promise.all([
         fetch(root.dataset.jobsUrl).then((response) => {
           if (!response.ok) throw new Error("Missing projects");
           return response.json();
         }),
+        googleMaps(key, unavailable),
         library("supercluster@8.0.1/dist/supercluster.min.js"),
       ]);
+      if (failed) return;
       if (!payload.points.length) throw new Error("No projects");
-      index = new window.Supercluster({
-        // Both maps use a 256px world tile, so use the same extent for the CSS-sized circles.
+      const index = new window.Supercluster({
+        // Match the CSS-sized circles to Google's 256px world tile.
         radius: 55, extent: 256, maxZoom: 14,
         map: ({ count }) => ({ count }),
         reduce: (sum, point) => { sum.count += point.count; },
@@ -264,19 +222,9 @@
         properties: { count: point.count, areas: point.areas },
       })));
 
-      const key = root.dataset.googleMapsKey;
-      if (key) {
-        try {
-          const maps = await googleMaps(key, useFallback);
-          if (fallback) return;
-          mounted = mountGoogle(maps, host, index);
-          ready("google");
-          return;
-        } catch (_) {
-          // Keep the projects and zoom interaction available if Google cannot load.
-        }
-      }
-      await useFallback();
+      tilesTimer = setTimeout(unavailable, 12000);
+      mounted = mountGoogle(maps, host, index, ready);
+      if (failed) mounted.destroy();
     } catch (_) {
       unavailable();
     }

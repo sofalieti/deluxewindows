@@ -21,6 +21,12 @@ POSTAL_URL = (
     "https://raw.githubusercontent.com/zauberware/postal-codes-json-xml-csv/"
     "b10e9ee35a8ed552cb19733b71b047a2185a5a12/data/US.zip"
 )
+POSTAL_ATTRIBUTION = {
+    "source": "https://www.geonames.org/",
+    "name": "GeoNames",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Postal coordinates filtered, rounded and aggregated with project counts.",
+}
 BAY_COUNTIES = {"001", "013", "041", "055", "075", "081", "085", "095", "097"}
 ALIASES = {
     "la fayette": "Lafayette",
@@ -123,7 +129,8 @@ def main():
         "  " + json.dumps(point, ensure_ascii=False, separators=(",", ":"))
         for point in payload["points"]
     )
-    temporary.write_text(f'{{"total":{payload["total"]},"points":[\n{points}\n]}}\n', encoding="utf-8")
+    attribution = json.dumps(POSTAL_ATTRIBUTION, separators=(",", ":"))
+    temporary.write_text(f'{{"total":{payload["total"]},"postalAttribution":{attribution},"points":[\n{points}\n]}}\n', encoding="utf-8")
     temporary.replace(output)
     print(f"{payload['total']} projects at {len(payload['points'])} map points; {dict(stats)}")
 

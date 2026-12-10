@@ -11,8 +11,6 @@
   text-align: right;
 }
 
-.jobs-map-credit a { color: inherit; }
-
 .jobs-map {
   position: relative;
   height: clamp(360px, 60vh, 590px);
@@ -42,6 +40,19 @@
 }
 
 .jobs-map [hidden] { display: none !important; }
+
+.jobs-map[data-jobs-map-state="unavailable"] {
+  height: auto;
+  background: none;
+}
+
+.jobs-map[data-jobs-map-state="unavailable"] .jobs-map-status {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  transform: none;
+}
 
 .jobs-map-reset {
   position: absolute;
