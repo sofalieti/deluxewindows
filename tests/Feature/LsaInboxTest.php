@@ -153,6 +153,29 @@ test('a recording address outside google is not fetched', function () {
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'evil.test'));
 });
 
+test('expired google sign-in on the lsa screen shows one reconnect prompt', function () {
+    config()->set('services.google_lsa.direct_access', true);
+    config()->set('services.google_lsa.customer_ids', '1043033980,7623192097');
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://oauth2.test/token' => Http::response(['error' => 'invalid_grant'], 400),
+    ]);
+
+    $this->withoutMiddleware(Access::class)
+        ->actingAs(lsaAdmin())
+        ->get(route('platform.lsa'))
+        ->assertOk()
+        ->assertSee('Google sign-in expired. Connect the Ads account again.')
+        ->assertSee('Connect the Google account that has Ads access')
+        ->assertSee('Reconnect Google Ads')
+        ->assertDontSee('Could not load LSA account 104-303-3980')
+        ->assertDontSee('Could not load LSA account 762-319-2097')
+        ->assertDontSee('lsa-refresh');
+
+    Http::assertSent(fn ($request) => $request->url() === 'https://oauth2.test/token');
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'googleAds:search'));
+});
+
 test('the lsa screen explains a missing connection without calling google', function () {
     config()->set('services.google_ads.developer_token', '');
     config()->set('services.google_lsa.refresh_token', '');

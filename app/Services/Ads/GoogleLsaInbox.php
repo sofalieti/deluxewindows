@@ -103,6 +103,7 @@ final class GoogleLsaInbox
     public function leadList(int $days, ?string $type): array
     {
         $this->assertReady();
+        $this->accessToken();
         $days = in_array($days, [7, 30, 90], true) ? $days : 30;
         $type = in_array($type, ['PHONE_CALL', 'MESSAGE'], true) ? $type : null;
         $since = now()
@@ -140,7 +141,7 @@ final class GoogleLsaInbox
             try {
                 $rows = $this->search($customerId, $query);
             } catch (ConnectionException|RuntimeException $exception) {
-                if (! $this->usesDirectAccess()) {
+                if (! $this->usesDirectAccess() || $this->isSharedAuthFailure($exception)) {
                     throw $exception;
                 }
                 $warnings[] = 'Could not load LSA account '.$this->formatCustomerId($customerId).': '.$exception->getMessage();
@@ -653,6 +654,15 @@ final class GoogleLsaInbox
     private function formatCustomerId(string $id): string
     {
         return strlen($id) === 10 ? substr($id, 0, 3).'-'.substr($id, 3, 3).'-'.substr($id, 6) : $id;
+    }
+
+    private function isSharedAuthFailure(\Throwable $exception): bool
+    {
+        $message = $exception->getMessage();
+
+        return str_contains($message, 'sign-in expired')
+            || str_contains($message, 'not connected')
+            || str_contains($message, 'returned no access token');
     }
 
     private function assertReady(?string $customerId = null): void
