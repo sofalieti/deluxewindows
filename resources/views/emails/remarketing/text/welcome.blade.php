@@ -4,8 +4,8 @@ Thanks for reaching out, {{ $greetingName }}
 
 You asked us about new windows or doors — here's exactly what happens next, so there are no surprises.
 
-1. We call to pick a time
-   Within one business day, for a visit when it suits you.
+1. We will call you to pick the best time for your in-home estimate.
+   We can make it out to your home within one business day, at a time that suits you best.
 
 2. A free in-home visit
    We measure every opening, show real samples and answer every question. No pressure, no "today only" pricing.
