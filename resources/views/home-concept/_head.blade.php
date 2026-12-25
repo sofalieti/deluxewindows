@@ -32,4 +32,7 @@
 <link href="{{ $fonts }}" rel="stylesheet" />
 <link href="/webflow-overrides/home-concept/base.css?v={{ $v0 }}" rel="stylesheet" />
 <link href="/webflow-overrides/home-concept/{{ $c['variant'] }}.css?v={{ $v1 }}" rel="stylesheet" />
+@if(\App\Support\SmsConsent::previewEnabled())
+  <link href="{{ asset('webflow-overrides/sms-consent.css') }}" rel="stylesheet" />
+@endif
 <link href="/webflow-assets/images/favicon.png" rel="shortcut icon" type="image/x-icon" />

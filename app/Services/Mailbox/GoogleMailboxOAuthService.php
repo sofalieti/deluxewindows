@@ -11,11 +11,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Throwable;
 
 class GoogleMailboxOAuthService
 {
     public const SCOPE_MAIL = 'https://mail.google.com/';
+
+    public const SCOPE_SEND = 'https://www.googleapis.com/auth/gmail.send';
+
+    public const SEND_LOGIN_HINT = 'sofalieti@gmail.com';
 
     private const AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 
@@ -51,21 +54,51 @@ class GoogleMailboxOAuthService
             throw new \RuntimeException('Save Google Client ID and Client Secret first.');
         }
 
-        $state = Str::random(40);
-        session(['mailbox.google_oauth_state' => $state]);
+        return $this->authorizationRedirect($setting, 'mailbox', implode(' ', [self::SCOPE_MAIL, 'email', 'profile', 'openid']));
 
-        $query = http_build_query([
+    }
+
+    /**
+     * Separate consent for outbound mail. Does not replace the mailbox reader account.
+     */
+    public function redirectForSend(): RedirectResponse
+    {
+        $setting = $this->settings->get();
+        if (! $this->hasOAuthAppConfigured($setting)) {
+            throw new \RuntimeException('Save Google Client ID and Client Secret first.');
+        }
+
+        return $this->authorizationRedirect(
+            $setting,
+            'send',
+            implode(' ', [self::SCOPE_SEND, 'email', 'openid']),
+            self::SEND_LOGIN_HINT,
+        );
+    }
+
+    private function authorizationRedirect(MailboxSetting $setting, string $purpose, string $scope, ?string $loginHint = null): RedirectResponse
+    {
+        $state = Str::random(40);
+        session([
+            'mailbox.google_oauth_state' => $state,
+            'mailbox.google_oauth_purpose' => $purpose,
+        ]);
+
+        $params = [
             'client_id' => (string) $setting->google_client_id,
             'redirect_uri' => $this->redirectUri(),
             'response_type' => 'code',
-            'scope' => implode(' ', [self::SCOPE_MAIL, 'email', 'profile', 'openid']),
+            'scope' => $scope,
             'access_type' => 'offline',
-            'prompt' => 'consent',
+            'prompt' => 'consent select_account',
             'include_granted_scopes' => 'true',
             'state' => $state,
-        ]);
+        ];
+        if ($loginHint !== null && $loginHint !== '') {
+            $params['login_hint'] = $loginHint;
+        }
 
-        return redirect()->away(self::AUTHORIZE_URL.'?'.$query)
+        return redirect()->away(self::AUTHORIZE_URL.'?'.http_build_query($params))
             ->header('Turbo-Visit-Control', 'reload');
     }
 
@@ -78,8 +111,11 @@ class GoogleMailboxOAuthService
         }
 
         $expected = (string) session('mailbox.google_oauth_state', '');
+        $purpose = (string) session('mailbox.google_oauth_purpose', 'mailbox');
         $state = trim((string) $request->query('state', ''));
         session()->forget('mailbox.google_oauth_state');
+        session()->forget('mailbox.google_oauth_purpose');
+        session(['mailbox.oauth_completed_purpose' => $purpose === 'send' ? 'send' : 'mailbox']);
         if ($expected === '' || $state === '' || ! hash_equals($expected, $state)) {
             throw new \RuntimeException('Google authorization state mismatch. Try Connect again.');
         }
@@ -117,6 +153,10 @@ class GoogleMailboxOAuthService
             throw new \RuntimeException('Google did not return an email address.');
         }
 
+        if ($purpose === 'send') {
+            return $this->storeSendTokens($setting, $email, $access, $refresh, $expiresIn);
+        }
+
         $data = [
             'auth_mode' => 'oauth',
             'username' => $email,
@@ -133,6 +173,103 @@ class GoogleMailboxOAuthService
         }
 
         return $this->settings->update($data);
+    }
+
+    public function isSendConnected(?MailboxSetting $setting = null): bool
+    {
+        $setting ??= $this->settings->get();
+
+        return trim((string) $setting->google_send_refresh_token) !== ''
+            && trim((string) $setting->google_send_connected_email) !== '';
+    }
+
+    public function sendAccountEmail(?MailboxSetting $setting = null): string
+    {
+        $setting ??= $this->settings->get();
+
+        return trim((string) $setting->google_send_connected_email);
+    }
+
+    public function getValidSendAccessToken(?MailboxSetting $setting = null): string
+    {
+        $setting ??= $this->settings->get();
+
+        if (! $this->isSendConnected($setting)) {
+            throw new \RuntimeException('Sending Gmail is not connected. Use Connect sofalieti@gmail.com on Mailbox settings.');
+        }
+
+        $expiresAt = $setting->google_send_token_expires_at;
+        $access = trim((string) $setting->google_send_access_token);
+        if ($access !== '' && $expiresAt instanceof Carbon && $expiresAt->isFuture()) {
+            return $access;
+        }
+
+        return $this->refreshSendAccessToken($setting);
+    }
+
+    public function disconnectSend(): MailboxSetting
+    {
+        return $this->settings->update([
+            'google_send_refresh_token' => null,
+            'google_send_access_token' => null,
+            'google_send_token_expires_at' => null,
+            'google_send_connected_email' => null,
+        ]);
+    }
+
+    private function storeSendTokens(MailboxSetting $setting, string $email, string $access, string $refresh, int $expiresIn): MailboxSetting
+    {
+        $data = [
+            'google_send_connected_email' => $email,
+            'google_send_access_token' => $access,
+            'google_send_token_expires_at' => now()->addSeconds(max(60, $expiresIn - 60)),
+            'last_error' => null,
+        ];
+
+        if ($refresh !== '') {
+            $data['google_send_refresh_token'] = $refresh;
+        } elseif (trim((string) $setting->google_send_refresh_token) === '') {
+            throw new \RuntimeException('No refresh token received. In the Google account sofalieti@gmail.com, remove this app under Security → Third-party access, then connect again.');
+        }
+
+        return $this->settings->update($data);
+    }
+
+    private function refreshSendAccessToken(MailboxSetting $setting): string
+    {
+        $refresh = trim((string) $setting->google_send_refresh_token);
+        if ($refresh === '') {
+            throw new \RuntimeException('Missing sending refresh token. Connect sofalieti@gmail.com again.');
+        }
+
+        $response = Http::asForm()->post(self::TOKEN_URL, [
+            'client_id' => (string) $setting->google_client_id,
+            'client_secret' => (string) $setting->google_client_secret,
+            'refresh_token' => $refresh,
+            'grant_type' => 'refresh_token',
+        ]);
+
+        if (! $response->successful()) {
+            Log::warning('Google send token refresh failed', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+            throw new \RuntimeException('Failed to refresh the sending Gmail token. Connect sofalieti@gmail.com again.');
+        }
+
+        $access = trim((string) $response->json('access_token'));
+        $expiresIn = (int) ($response->json('expires_in') ?? 3600);
+        if ($access === '') {
+            throw new \RuntimeException('Google token refresh returned an empty access token.');
+        }
+
+        $this->settings->update([
+            'google_send_access_token' => $access,
+            'google_send_token_expires_at' => now()->addSeconds(max(60, $expiresIn - 60)),
+            'last_error' => null,
+        ]);
+
+        return $access;
     }
 
     public function disconnect(): MailboxSetting
@@ -238,10 +375,10 @@ class GoogleMailboxOAuthService
 
     public function redirectUri(): string
     {
-        try {
-            return route('platform.mailbox.google.callback');
-        } catch (Throwable) {
-            return url('/admin/mailbox/google/callback');
-        }
+        // The Google OAuth client was created while APP_URL was the apex host.
+        // www.deluxewindows.com is not in Authorized redirect URIs and Google
+        // rejects it with redirect_uri_mismatch. Apex 301s to www and keeps
+        // the query string, so the callback still lands in this app.
+        return 'https://deluxewindows.com/admin/mailbox/google/callback';
     }
 }

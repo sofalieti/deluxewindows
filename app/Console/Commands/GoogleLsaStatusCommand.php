@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Services\Ads\GoogleLsaClient;
+use App\Services\Ads\GoogleLsaInbox;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -14,18 +15,36 @@ class GoogleLsaStatusCommand extends Command
 
     protected $description = 'Check Local Services Ads credentials and print this week’s account report';
 
-    public function handle(GoogleLsaClient $lsa): int
+    public function handle(GoogleLsaClient $lsa, GoogleLsaInbox $inbox): int
     {
         $this->components->info('Credentials');
         $this->components->twoColumnDetail('Client id', $this->mask((string) config('services.google_lsa.client_id')));
         $this->components->twoColumnDetail('Client secret', $this->mask((string) config('services.google_lsa.client_secret')));
         $this->components->twoColumnDetail('Refresh token', $this->mask((string) config('services.google_lsa.refresh_token')));
-        $this->components->twoColumnDetail('Manager customer id', $lsa->managerCustomerId() !== '' ? $lsa->managerCustomerId() : 'missing');
+        if (! $inbox->usesDirectAccess()) {
+            $this->components->twoColumnDetail('Manager customer id', $lsa->managerCustomerId() !== '' ? $lsa->managerCustomerId() : 'missing');
+        }
 
         if (! $lsa->hasClient() || ! $lsa->hasRefreshToken()) {
             $this->components->error('Credentials are incomplete. Run php artisan ads:lsa-oauth on the server.');
 
             return self::FAILURE;
+        }
+
+        if ($inbox->usesDirectAccess()) {
+            try {
+                $customerIds = $inbox->verifyDirectAccess();
+            } catch (Throwable $exception) {
+                $this->components->error($exception->getMessage());
+
+                return self::FAILURE;
+            }
+
+            foreach ($customerIds as $customerId) {
+                $this->components->info('Google Ads API can read leads for customer '.$customerId.'.');
+            }
+
+            return self::SUCCESS;
         }
 
         if ($lsa->managerCustomerId() === '') {

@@ -44,6 +44,9 @@
       integrity="sha384-5TCpxJzhQdg3mXrtC6eyJcHnvFbETrekKtb+jsp1XIJp6sUXx8/Io7NvTicDoIGW"
       crossorigin="anonymous"
     />
+    @if(\App\Support\SmsConsent::previewEnabled())
+      <link href="{{ asset('webflow-overrides/sms-consent.css') }}" rel="stylesheet" />
+    @endif
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin="anonymous" />
     <script src="/webflow-assets/js/webfont.js" type="text/javascript"></script>
@@ -1187,11 +1190,12 @@
                   id="wf-form-Main-Form"
                   name="wf-form-Main-Form"
                   data-name="Main Form"
-                  method="get"
+                  method="POST" action="{{ route('contact.submit') }}"
                   class="form-3"
                   data-wf-page-id="6841ddf8ace3d9d9facb1582"
                   data-wf-element-id="0d2c5edc-6a74-d360-f6d2-0a02682efe78"
                 >
+                  @csrf
                   <div class="div-block-22">
                     <label for="email-banner" class="body-14"></label>
                     <div class="rich-text-block-4 w-richtext">
@@ -1293,6 +1297,7 @@
                       </div>
                     </div>
                   </div>
+                  @include('partials.sms-consent')
                   <div class="primary-button space-between-v1">
                     <input
                       type="submit"
@@ -2402,11 +2407,16 @@
                         <a href="/faq" class="footer-item-link w-inline-block"><div>FAQs</div></a>
                       </li>
                       <li class="footer-column-item">
-                        <a href="/privacy-policy" class="footer-item-link w-inline-block"><div>Privacy Policy</div></a>
+                        <a href="{{ \App\Support\SmsConsent::previewEnabled() ? '/privacy-policy?ringcentral=true' : '/privacy-policy' }}" class="footer-item-link w-inline-block"><div>Privacy Policy</div></a>
                       </li>
                       <li class="footer-column-item">
-                        <a href="/terms" class="footer-item-link w-inline-block"><div>Terms of Use</div></a>
+                        <a href="{{ \App\Support\SmsConsent::previewEnabled() ? '/terms?ringcentral=true' : '/terms' }}" class="footer-item-link w-inline-block"><div>Terms of Use</div></a>
                       </li>
+                      @if(\App\Support\SmsConsent::previewEnabled())
+                        <li class="footer-column-item">
+                          <a href="/terms?ringcentral=true#sms" class="footer-item-link w-inline-block"><div>SMS Terms and Conditions</div></a>
+                        </li>
+                      @endif
                     </ul>
                   </div>
                 </div>

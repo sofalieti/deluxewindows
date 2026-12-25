@@ -3,15 +3,15 @@
           $projectTowns = array_map(static fn (array $town): int => $town['count'], $projectData['towns'] ?? []);
           $projectTownCount = $projectTowns[$projectTownSlug ?? ''] ?? 0;
           $projectTownName = $projectTownName ?? '';
+          $trustReviewsInHero = $trustReviewsInHero ?? false;
       @endphp
-      <div class="trust-badges-bar" id="trustBadgesBar">
+      <div class="trust-badges-bar{{ $trustReviewsInHero ? ' trust-badges-bar--without-review' : '' }}" id="trustBadgesBar">
         <div class="w-layout-blockcontainer container-default w-container">
           <div class="w-layout-grid grid grid-543">
+            @unless($trustReviewsInHero)
             <div class="ms-review-cell @if(!empty($trustReviewBadgeBingHide)) bing-hide @endif">
               <div class="w-embed w-script">
-                <!-- Elfsight All-in-One Reviews | Untitled All-in-One Reviews 3 -->
-                <script src="https://elfsightcdn.com/platform.js" async></script>
-                <div class="elfsight-app-e3dc666e-7803-4c6a-94c1-0e4f1155d816" data-elfsight-app-lazy data-ms-review-source></div>
+                @include('partials.trust-rating', ['transferToBingHero' => true])
               </div>
               <script>
                 if (document.documentElement.classList.contains('dw-bing')) {
@@ -25,12 +25,13 @@
                 }
               </script>
             </div>
-            <div class="div-block-65 trust-badge--license bing-only">
+            @endunless
+            <div class="div-block-65 trust-badge--license{{ $trustReviewsInHero ? '' : ' bing-only' }}">
               <div class="text-block-46" aria-hidden="true">&#10003;</div>
               <span class="trust-badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg></span>
               <div class="text-block-47">
                 <span class="trust-badge__title">CA Lic. #{{ \App\Services\Seo\OrganizationSchema::CSLB_LICENSE }}</span>
-                <span class="trust-badge__sub">Licensed, bonded &amp; insured</span>
+                <span class="trust-badge__sub bing-only">Licensed, bonded &amp; insured</span>
               </div>
             </div>
             <div class="div-block-65">

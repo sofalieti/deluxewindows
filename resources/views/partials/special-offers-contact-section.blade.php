@@ -33,12 +33,13 @@
                   id="email-form-2"
                   name="email-form-2"
                   data-name="Email Form 2"
-                  method="get"
+                  method="POST" action="{{ route('contact.submit') }}"
                   class="form-4"
                   data-wf-page-id="687a4292617b9b4ed5cfe680"
                   data-wf-element-id="5b9eb27e-57ba-7166-a0b8-a976f39b6cb8"
                   aria-label="Email Form 2"
                 >
+                  @csrf
                   <div class="div-block-24">
                     <h2 class="display-33">Get Deluxe Windows for Less. {{ promotion_percent_label() }}* Windows</h2>
                     @include('partials.hero-form-offer-footer')
@@ -85,6 +86,7 @@
                       </div>
                     </div>
                   </div>
+                  @include('partials.sms-consent')
                   <div class="primary-button-2 space-between-v1">
                     <input type="submit" data-wait="Please wait..." class="inside-input-button-2 text-light w-button" value="Get your free in-home estimate" />
                   </div>

@@ -111,6 +111,7 @@
                   </div>
                 </div>
               </div>
+              @include('partials.sms-consent')
               <div class="primary-button space-between-v1">
                 <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button" value="Request a Free Estimate" />
               </div>

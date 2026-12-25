@@ -46,7 +46,8 @@
         <small>from {{ $first }} · applied to your final invoice</small>
       </div>
       <div class="w-form rf-invite-form__wrap">
-        <form id="wf-form-Referral-Invite" name="wf-form-Referral-Invite" method="get" class="rf-form" data-form-id="{{ $formId }}" aria-label="Request a free estimate">
+        <form id="wf-form-Referral-Invite" name="wf-form-Referral-Invite" method="POST" action="{{ route('contact.submit') }}" class="rf-form" data-form-id="{{ $formId }}" aria-label="Request a free estimate">
+          @csrf
           <input type="hidden" name="Form ID" value="{{ $formId }}" />
           <div class="rf-field">
             <label for="rf-inv-name">Full name*</label>
@@ -68,6 +69,7 @@
             <label for="rf-inv-msg">What are you thinking about? <span>(optional)</span></label>
             <input id="rf-inv-msg" type="text" name="Message" data-name="Message" maxlength="5000" placeholder="e.g. 8 windows + a patio door" />
           </div>
+          @include('partials.sms-consent')
           <button type="submit" class="rf-btn rf-btn--accent rf-btn--block" data-wait="Please wait...">Claim my ${{ $friendCredit }} &amp; book estimate</button>
           <p class="rf-form__fine">A real person calls within one business day. No obligation, no pressure.</p>
         </form>

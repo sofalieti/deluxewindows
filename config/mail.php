@@ -69,6 +69,14 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        /*
+         * Gmail REST API over HTTPS (port 443). Uses the mailbox already
+         * connected in Mailbox Settings. From is forced to that account.
+         */
+        'gmail-api' => [
+            'transport' => 'gmail-api',
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

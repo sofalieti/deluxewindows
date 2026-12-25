@@ -75,7 +75,7 @@ class MailboxSettingsService
         }
 
         // Allow explicitly clearing OAuth tokens via null.
-        foreach (['google_refresh_token', 'google_access_token', 'google_token_expires_at', 'google_connected_email'] as $field) {
+        foreach (['google_refresh_token', 'google_access_token', 'google_token_expires_at', 'google_connected_email', 'google_send_refresh_token', 'google_send_access_token', 'google_send_token_expires_at', 'google_send_connected_email'] as $field) {
             if (array_key_exists($field, $data) && $data[$field] === '') {
                 $data[$field] = null;
             }

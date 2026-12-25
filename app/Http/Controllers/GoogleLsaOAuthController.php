@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\Ads\GoogleLsaClient;
+use App\Services\Ads\GoogleLsaInbox;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -15,6 +16,7 @@ class GoogleLsaOAuthController extends Controller
     public function __invoke(Request $request, GoogleLsaClient $lsa): Response
     {
         $code = trim((string) $request->query('code', ''));
+        $inbox = app(GoogleLsaInbox::class);
 
         try {
             $refreshToken = $lsa->exchangeAuthorizationCode($code);
@@ -23,11 +25,19 @@ class GoogleLsaOAuthController extends Controller
             ]);
             config()->set('services.google_lsa.refresh_token', $refreshToken);
             Cache::forget('google-lsa:access-token');
+            $inbox->clearAccessTokenCache();
         } catch (Throwable $exception) {
             return $this->page('Local Services was not connected', $exception->getMessage());
         }
 
         try {
+            if ($inbox->usesDirectAccess()) {
+                $customerIds = $inbox->verifyDirectAccess();
+                $lines = array_map(fn (string $id) => 'Google Ads API can read leads for customer '.$id.'.', $customerIds);
+
+                return $this->page('Local Services is connected', implode("\n", $lines));
+            }
+
             $accounts = $lsa->accountReports();
             $leads = $lsa->detailedLeadReports(5);
         } catch (Throwable $exception) {

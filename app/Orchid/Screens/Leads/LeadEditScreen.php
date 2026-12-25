@@ -234,6 +234,10 @@ class LeadEditScreen extends Screen
                     ->render(fn (Lead $lead) => e((string) ($lead->ip_address ?? '-'))),
                 Sight::make('form_id', 'Form ID')
                     ->render(fn (Lead $lead) => e($lead->metaValue('form_id', '-'))),
+                Sight::make('sms_consent', 'Website SMS consent')
+                    ->render(fn (Lead $lead) => e(\App\Support\SmsConsent::label($lead->meta, $lead->phone))),
+                Sight::make('sms_consent_at', 'SMS consent recorded at')
+                    ->render(fn (Lead $lead) => e($lead->metaValue('sms_consent_at', '—'))),
                 Sight::make('landing_page', 'Landing page')
                     ->render(fn (Lead $lead) => e($lead->metaValue('landing_page', '-'))),
                 Sight::make('referrer', 'Referrer')

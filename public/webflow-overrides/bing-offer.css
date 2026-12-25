@@ -310,6 +310,10 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .grid.grid-543 {
   background: none;
 }
 
+html.dw-bing #trustBadgesBar.trust-badges-bar--without-review .grid.grid-543 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65 {
   display: flex !important;
   flex-direction: row;
@@ -427,7 +431,7 @@ html.dw-bing #trustBadgesBar.trust-badges-bar .trust-badge__sub {
     background: none !important;
   }
 
-  html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:nth-child(odd) {
+  html.dw-bing #trustBadgesBar.trust-badges-bar .div-block-65:nth-child(even of .div-block-65) {
     border-right: 0;
   }
 

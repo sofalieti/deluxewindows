@@ -17,11 +17,12 @@
                 id="wf-form-Property-Form"
                 name="wf-form-Property-Form"
                 data-name="Property Form"
-                method="get"
+                method="POST" action="{{ route('contact.submit') }}"
                 class="form-wrapper"
                 data-wf-page-id="{{ $wfPageId ?? '6841ddf8ace3d9d9facb1583' }}"
                 aria-label="Property Form"
               >
+                @csrf
                 <div class="grid-1-column-2 gap-row-12">
                   <div class="input-wrapper-5">
                     <div class="input-line-icon-wrapper-4"><div class="filled-icons-font"></div></div>
@@ -41,6 +42,7 @@
                       <img loading="eager" src="/webflow-assets/images/6841ddf8ace3d9d9facb194d_star-icon-property-x-webflow-template.svg" alt="Star Icon - Property X Webflow Template" />
                     </div>
                   </div>
+                  @include('partials.sms-consent')
                   <div class="primary-button-6 space-between-v1">
                     <input type="submit" data-wait="Please wait..." class="inside-input-button-4 text-light w-button bing-hide" value="Get Your Free Estimate" />
                     <input type="submit" data-wait="Please wait..." class="inside-input-button-4 text-light w-button bing-only" value="Quick Estimate" />

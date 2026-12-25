@@ -74,12 +74,13 @@
                   id="wf-form-Main-Form"
                   name="wf-form-Main-Form"
                   data-name="Main Form"
-                  method="get"
+                  method="POST" action="{{ route('contact.submit') }}"
                   class="form-3"
                   data-wf-page-id="69ce7898d019bc268b4bb9e4"
                   data-wf-element-id="b3fcb7c0-398e-469d-7e45-aad63030bc10"
                   aria-label="Main Form"
                 >
+                  @csrf
                   <div class="div-block-22">
                     <div data-estimate-form-promo class="estimate-form-promo promo-offer-context--form">
                       {!! promotion_home_html() !!}
@@ -127,6 +128,7 @@
                       </div>
                     </div>
                   </div>
+                  @include('partials.sms-consent')
                   <div class="primary-button space-between-v1">
                     <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button bing-hide" value="Request a Free Estimate" />
                     <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button bing-only" value="Quick Estimate" />

@@ -148,7 +148,11 @@
       },
       sms: {
         title: 'Text you on SMS',
+        @if(\App\Support\SmsConsent::previewEnabled())
+        copy: 'Select the optional SMS consent checkbox if you’d like us to text you. Leave it unchecked and we’ll call instead. Hours: <strong>Mon–Fri, 9:00 AM – 7:00 PM (PT)</strong>.',
+        @else
         copy: 'Leave your phone number and we’ll text you. Hours: <strong>Mon–Fri, 9:00 AM – 7:00 PM (PT)</strong>. Closed weekends — we’ll still reach out.',
+        @endif
         success: 'Thanks — we’ll text you soon.',
         formId: 'bing-phone-sms',
       },
@@ -183,6 +187,7 @@
       const successEl = modal.querySelector('[data-bing-phone-success]');
       const errorEl = modal.querySelector('[data-bing-phone-error]');
       const form = modal.querySelector('[data-bing-phone-contact-form]');
+      if (form) form.reset();
       if (channelInput) channelInput.value = channel;
       if (titleEl) titleEl.textContent = conf.title;
       if (copyEl) copyEl.innerHTML = conf.copy;
@@ -193,10 +198,6 @@
       if (errorEl) {
         errorEl.hidden = true;
         errorEl.textContent = '';
-      }
-      if (form) {
-        const phoneInput = form.querySelector('input[name="phone"]');
-        if (phoneInput) phoneInput.value = '';
       }
       showPanel('contact');
       const input = modal.querySelector('#bingPhoneContactInput');
@@ -262,7 +263,11 @@
       const successEl = modal ? modal.querySelector('[data-bing-phone-success]') : null;
       const submitBtn = form.querySelector('[data-bing-phone-submit]');
       const phone = phoneInput ? String(phoneInput.value || '').trim() : '';
-      const channel = channelInput ? String(channelInput.value || 'callback').trim() : 'callback';
+      const data = new FormData(form);
+      const presentsConsent = data.has('sms_consent_presented');
+      const smsConsent = data.get('sms_consent') === '1';
+      const preferredChannel = channelInput ? String(channelInput.value || 'callback').trim() : 'callback';
+      const channel = preferredChannel === 'sms' && presentsConsent && !smsConsent ? 'callback' : preferredChannel;
       const conf = contactCopy[channel] || contactCopy.callback;
 
       if (errorEl) {
@@ -292,6 +297,9 @@
         geo_location: storageGet('lead_param_geo_location') || '',
         form_id: conf.formId,
       });
+      if (presentsConsent) {
+        payload.sms_consent = smsConsent;
+      }
 
       try {
         const res = await fetch(callbackEndpoint, {
@@ -310,7 +318,9 @@
           if (typeof window.gtag_report_conversion === 'function') {
             window.gtag_report_conversion(undefined, {
               email: '',
+              @unless(\App\Support\SmsConsent::previewEnabled())
               phone: phone,
+              @endunless
               leadId: data && data.lead_id ? String(data.lead_id) : '',
             });
           }
@@ -326,7 +336,8 @@
           successEl.textContent = conf.success;
           successEl.hidden = false;
         }
-        if (phoneInput) phoneInput.value = '';
+        form.reset();
+        if (channelInput) channelInput.value = preferredChannel;
         setTimeout(closeModal, 1600);
       } catch (_) {
         if (errorEl) {

@@ -1,0 +1,54 @@
+.dw-sms-consent {
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0.65rem 0;
+  color: #475569;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.nr-form .dw-sms-consent {
+  color: var(--fg);
+}
+
+.dw-sms-consent .dw-sms-consent__label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: start;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dw-sms-consent input[type="checkbox"] {
+  appearance: auto;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  min-block-size: 0;
+  margin: 0.12em 0 0;
+  padding: 0;
+}
+
+.dw-sms-consent input[type="checkbox"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.dw-sms-consent__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.85rem;
+  margin: 0.25rem 0 0 1.6rem;
+}
+
+.dw-sms-consent .dw-sms-consent__links a {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+}
+

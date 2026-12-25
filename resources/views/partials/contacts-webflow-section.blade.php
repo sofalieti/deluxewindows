@@ -76,12 +76,13 @@
                     id="wf-form-Contact-V1-Form"
                     name="wf-form-Contact-V1-Form"
                     data-name="Contact V1 Form"
-                    method="get"
+                    method="POST" action="{{ route('contact.submit') }}"
                     class="form"
                     data-wf-page-id="6841ddf8ace3d9d9facb1638"
                     data-wf-element-id="72a3ee2c-7bdf-4667-09bd-bdd093d9fa36"
                     aria-label="Contact V1 Form"
                   >
+                    @csrf
                     <div class="w-layout-grid grid-form">
                       <div id="w-node-_72a3ee2c-7bdf-4667-09bd-bdd093d9fa38-93d9fa34">
                         <label for="Name-2">Full name*</label>
@@ -123,6 +124,7 @@
                         </div>
                       </div>
                       <div id="w-node-_72a3ee2c-7bdf-4667-09bd-bdd093d9fa5e-93d9fa34">
+                        @include('partials.sms-consent')
                         <div class="primary-button space-between-v1">
                           <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button" value="Request a Free Estimate" />
                         </div>

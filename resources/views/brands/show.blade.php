@@ -222,7 +222,8 @@
             </div>
             <div id="w-node-_1bf01939-5bf2-786b-3a31-18563ba6ae32-facb1583" class="inner-container _659px width-100 _100-tablet">
               <div class="form-block-2 w-form">
-                <form id="email-form-2" name="email-form-2" data-name="Email Form 2" method="get" class="form-3" data-wf-page-id="6841ddf8ace3d9d9facb1583" aria-label="Email Form 2">
+                <form id="email-form-2" name="email-form-2" data-name="Email Form 2" method="POST" action="{{ route('contact.submit') }}" class="form-3" data-wf-page-id="6841ddf8ace3d9d9facb1583" aria-label="Email Form 2">
+                  @csrf
                   <div class="div-block-22">
                     <h2 class="display-4">Get Deluxe Windows for Less. {{ promotion_percent_label() }}* Windows</h2>
                     @include('partials.hero-form-offer-footer')
@@ -269,6 +270,7 @@
                       </div>
                     </div>
                   </div>
+                  @include('partials.sms-consent')
                   <div class="primary-button space-between-v1">
                     <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button" value="Get your free  in-home estimate" />
                   </div>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Ads;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -44,25 +45,62 @@ final class GoogleLsaInbox
 
     public function unavailableReason(): ?string
     {
-        if ($this->developerToken() === '') {
+        if (! $this->usesDirectAccess() && $this->developerToken() === '') {
             return 'Google Ads developer token is not set.';
+        }
+
+        if ($this->usesDirectAccess()) {
+            $version = (string) config('services.google_ads.api_version', 'v25');
+            if (! preg_match('/^v(\d+)$/', $version, $parts) || (int) $parts[1] < 25) {
+                return 'Direct Local Services access requires Google Ads API v25 or later.';
+            }
+
+            if ($this->directCustomerIds() === []) {
+                return 'Set GOOGLE_LSA_CUSTOMER_IDS to the comma-separated 10-digit Local Services advertiser IDs.';
+            }
         }
 
         if ($this->credentials() === null) {
             return 'Local Services is not connected. Approve the Google account that can open this Ads account.';
         }
 
-        if ($this->reporting->managerCustomerId() === '' && $this->configuredCustomerId() === '') {
+        if (! $this->usesDirectAccess() && $this->reporting->managerCustomerId() === '' && $this->configuredCustomerId() === '') {
             return 'Set GOOGLE_LSA_MANAGER_CUSTOMER_ID to the 10-digit Google Ads manager id.';
         }
 
         return null;
     }
 
+    public function usesDirectAccess(): bool
+    {
+        return (bool) config('services.google_lsa.direct_access', false);
+    }
+
+    public function clearAccessTokenCache(): void
+    {
+        Cache::forget(self::TOKEN_CACHE_KEY);
+    }
+
+    /** @return list<string> */
+    public function verifyDirectAccess(): array
+    {
+        $this->assertReady();
+        $customers = $this->directCustomerIds();
+        foreach ($customers as $customerId) {
+            try {
+                $this->search($customerId, 'SELECT local_services_lead.id FROM local_services_lead LIMIT 1');
+            } catch (ConnectionException|RuntimeException $exception) {
+                throw new RuntimeException('Customer '.$customerId.': '.$exception->getMessage(), previous: $exception);
+            }
+        }
+
+        return $customers;
+    }
+
     /**
-     * @return list<array<string, mixed>>
+     * @return array{leads: list<array<string, mixed>>, warnings: list<string>}
      */
-    public function leads(int $days, ?string $type): array
+    public function leadList(int $days, ?string $type): array
     {
         $this->assertReady();
         $days = in_array($days, [7, 30, 90], true) ? $days : 30;
@@ -74,10 +112,13 @@ final class GoogleLsaInbox
             ->format('Y-m-d H:i:s');
 
         $leads = [];
+        $warnings = [];
         foreach ($this->accounts() as $customerId => $businessName) {
             $customerId = (string) $customerId;
             $query = <<<GAQL
                 SELECT
+                  customer.descriptive_name,
+                  customer.time_zone,
                   local_services_lead.id,
                   local_services_lead.resource_name,
                   local_services_lead.lead_type,
@@ -85,9 +126,7 @@ final class GoogleLsaInbox
                   local_services_lead.creation_date_time,
                   local_services_lead.lead_charged,
                   local_services_lead.lead_feedback_submitted,
-                  local_services_lead.contact_details.phone_number,
-                  local_services_lead.contact_details.consumer_name,
-                  local_services_lead.contact_details.phone_number_extension,
+                  local_services_lead.contact_details,
                   local_services_lead.credit_details.credit_state,
                   local_services_lead.note.description
                 FROM local_services_lead
@@ -98,13 +137,23 @@ final class GoogleLsaInbox
                 $query .= " AND local_services_lead.lead_type = '{$type}'";
             }
             $query .= ' ORDER BY local_services_lead.creation_date_time DESC LIMIT 100';
+            try {
+                $rows = $this->search($customerId, $query);
+            } catch (ConnectionException|RuntimeException $exception) {
+                if (! $this->usesDirectAccess()) {
+                    throw $exception;
+                }
+                $warnings[] = 'Could not load LSA account '.$this->formatCustomerId($customerId).': '.$exception->getMessage();
 
-            foreach ($this->search($customerId, $query) as $row) {
+                continue;
+            }
+
+            foreach ($rows as $row) {
                 $lead = $row['localServicesLead'] ?? $row['local_services_lead'] ?? null;
                 if (! is_array($lead)) {
                     continue;
                 }
-                $presented = $this->presentLead($customerId, $businessName, $lead);
+                $presented = $this->presentLead($customerId, $businessName, $lead, $row['customer'] ?? []);
                 if ($presented['id'] === '') {
                     continue;
                 }
@@ -112,9 +161,9 @@ final class GoogleLsaInbox
             }
         }
 
-        usort($leads, fn (array $a, array $b): int => strcmp((string) $b['created_at'], (string) $a['created_at']));
+        usort($leads, fn (array $a, array $b): int => $b['sort_timestamp'] <=> $a['sort_timestamp']);
 
-        return array_slice($leads, 0, 100);
+        return ['leads' => array_slice($leads, 0, 100), 'warnings' => $warnings];
     }
 
     /**
@@ -122,11 +171,13 @@ final class GoogleLsaInbox
      */
     public function lead(string $customerId, string $leadId): ?array
     {
-        $this->assertReady();
+        $this->assertReady($customerId);
         $customerId = $this->digits($customerId);
         $leadId = $this->digits($leadId);
         $query = <<<GAQL
             SELECT
+              customer.descriptive_name,
+              customer.time_zone,
               local_services_lead.id,
               local_services_lead.resource_name,
               local_services_lead.lead_type,
@@ -134,9 +185,7 @@ final class GoogleLsaInbox
               local_services_lead.creation_date_time,
               local_services_lead.lead_charged,
               local_services_lead.lead_feedback_submitted,
-              local_services_lead.contact_details.phone_number,
-              local_services_lead.contact_details.consumer_name,
-              local_services_lead.contact_details.phone_number_extension,
+              local_services_lead.contact_details,
               local_services_lead.credit_details.credit_state,
               local_services_lead.note.description
             FROM local_services_lead
@@ -147,7 +196,7 @@ final class GoogleLsaInbox
         foreach ($this->search($customerId, $query) as $row) {
             $lead = $row['localServicesLead'] ?? $row['local_services_lead'] ?? null;
             if (is_array($lead)) {
-                return $this->presentLead($customerId, '', $lead);
+                return $this->presentLead($customerId, '', $lead, $row['customer'] ?? []);
             }
         }
 
@@ -159,7 +208,7 @@ final class GoogleLsaInbox
      */
     public function conversations(string $customerId, string $leadId): array
     {
-        $this->assertReady();
+        $this->assertReady($customerId);
         $customerId = $this->digits($customerId);
         $leadId = $this->digits($leadId);
         $resource = 'customers/'.$customerId.'/localServicesLeads/'.$leadId;
@@ -274,7 +323,7 @@ final class GoogleLsaInbox
 
     public function reply(string $customerId, string $leadId, string $text): void
     {
-        $this->assertReady();
+        $this->assertReady($customerId);
         $customerId = $this->digits($customerId);
         $leadId = $this->digits($leadId);
         $text = trim($text);
@@ -322,7 +371,7 @@ final class GoogleLsaInbox
      */
     private function feedback(string $customerId, string $leadId, array $body): Response
     {
-        $this->assertReady();
+        $this->assertReady($customerId);
         $customerId = $this->digits($customerId);
         $leadId = $this->digits($leadId);
 
@@ -337,6 +386,10 @@ final class GoogleLsaInbox
      */
     private function accounts(): array
     {
+        if ($this->usesDirectAccess()) {
+            return array_fill_keys($this->directCustomerIds(), '');
+        }
+
         $configured = $this->configuredCustomerId();
         if ($configured !== '') {
             return [$configured => ''];
@@ -416,21 +469,27 @@ final class GoogleLsaInbox
 
     /**
      * @param  array<string, mixed>  $lead
+     * @param  array<string, mixed>  $customer
      * @return array<string, mixed>
      */
-    private function presentLead(string $customerId, string $businessName, array $lead): array
+    private function presentLead(string $customerId, string $businessName, array $lead, array $customer): array
     {
         $contact = is_array($lead['contactDetails'] ?? null) ? $lead['contactDetails'] : [];
         $credit = is_array($lead['creditDetails'] ?? null) ? $lead['creditDetails'] : [];
         $note = is_array($lead['note'] ?? null) ? $lead['note'] : [];
+        $businessName = trim((string) ($customer['descriptiveName'] ?? '')) ?: $businessName;
+        $createdAt = (string) ($lead['creationDateTime'] ?? '');
+        $timeZone = $customer['timeZone'] ?? config('app.timezone', 'America/Los_Angeles');
+        $accountId = $this->formatCustomerId($customerId);
 
         return [
             'customer_id' => $customerId,
-            'business_name' => $businessName,
+            'account_label' => $businessName === '' ? $accountId : $businessName.' · '.$accountId,
             'id' => (string) ($lead['id'] ?? ''),
             'type' => (string) ($lead['leadType'] ?? ''),
             'status' => (string) ($lead['leadStatus'] ?? ''),
-            'created_at' => (string) ($lead['creationDateTime'] ?? ''),
+            'created_at' => $createdAt,
+            'sort_timestamp' => $createdAt === '' ? 0 : (strtotime($createdAt.' '.$timeZone) ?: 0),
             'charged' => (bool) ($lead['leadCharged'] ?? false),
             'feedback_submitted' => (bool) ($lead['leadFeedbackSubmitted'] ?? false),
             'name' => trim((string) ($contact['consumerName'] ?? '')),
@@ -523,7 +582,7 @@ final class GoogleLsaInbox
         $adsId = trim((string) config('services.google_ads.client_id'));
         $adsSecret = trim((string) config('services.google_ads.client_secret'));
         $adsRefresh = trim((string) config('services.google_ads.refresh_token'));
-        if ($adsId !== '' && $adsSecret !== '' && $adsRefresh !== '') {
+        if (! $this->usesDirectAccess() && $adsId !== '' && $adsSecret !== '' && $adsRefresh !== '') {
             return [
                 'client_id' => $adsId,
                 'client_secret' => $adsSecret,
@@ -540,6 +599,10 @@ final class GoogleLsaInbox
      */
     private function adsHeaders(): array
     {
+        if ($this->usesDirectAccess()) {
+            return [];
+        }
+
         $headers = ['developer-token' => $this->developerToken()];
         $login = $this->reporting->managerCustomerId();
         if ($login !== '') {
@@ -567,11 +630,40 @@ final class GoogleLsaInbox
         return $this->digits((string) config('services.google_lsa.customer_id'));
     }
 
-    private function assertReady(): void
+    /** @return list<string> */
+    private function directCustomerIds(): array
+    {
+        $raw = trim((string) config('services.google_lsa.customer_ids', ''));
+        if ($raw === '') {
+            $raw = (string) config('services.google_lsa.customer_id', '');
+        }
+
+        $ids = [];
+        foreach (explode(',', $raw) as $value) {
+            $id = str_replace('-', '', trim($value));
+            if (! preg_match('/^\d{10}$/D', $id)) {
+                return [];
+            }
+            $ids[] = $id;
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    private function formatCustomerId(string $id): string
+    {
+        return strlen($id) === 10 ? substr($id, 0, 3).'-'.substr($id, 3, 3).'-'.substr($id, 6) : $id;
+    }
+
+    private function assertReady(?string $customerId = null): void
     {
         $reason = $this->unavailableReason();
         if ($reason !== null) {
             throw new RuntimeException($reason);
+        }
+
+        if ($this->usesDirectAccess() && $customerId !== null && ! in_array($this->digits($customerId), $this->directCustomerIds(), true)) {
+            throw new RuntimeException('This customer is not configured for the Local Services inbox.');
         }
     }
 

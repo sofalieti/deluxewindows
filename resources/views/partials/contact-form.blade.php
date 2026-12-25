@@ -67,6 +67,7 @@
         <textarea class="text-area w-input contact-form-textarea" name="message" placeholder="{{ !empty($questions) ? 'Anything else we should know (optional)' : 'Short description (optional)' }}"
           rows="3" maxlength="2000">{{ old('message') }}</textarea>
       </div>
+      @include('partials.sms-consent')
       <button type="submit" class="primary-button w-button contact-form-submit">
         {{ $submitLabel ?? 'Send Message' }}
       </button>

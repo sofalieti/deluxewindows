@@ -10,6 +10,7 @@ use App\Services\LeadSpamGuard;
 use App\Services\Seo\OrganizationSchema;
 use App\Services\Seo\PageMetadata;
 use App\Services\YelpReviewsService;
+use App\Support\SmsConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,8 +27,11 @@ class ReferralController extends Controller
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
+            'phone' => ['required_if_accepted:sms_consent', 'nullable', 'string', 'max:50'],
+            'sms_consent' => ['nullable', 'boolean'],
             'message' => ['nullable', 'string', 'max:5000'],
+        ], [
+            'phone.required_if_accepted' => 'Enter a phone number to opt in to SMS, or leave SMS consent unchecked.',
         ]);
 
         $spam = app(LeadSpamGuard::class)->inspect([
@@ -48,13 +52,18 @@ class ReferralController extends Controller
             'user_agent' => (string) $request->userAgent(),
             'meta' => [
                 'via' => 'referral-landing',
+                ...SmsConsent::metadata(
+                    $validated['sms_consent'] ?? null,
+                    $validated['phone'] ?? null,
+                    $request->boolean('sms_consent_presented'),
+                ),
                 'spam' => (bool) ($spam['spam'] ?? false),
                 'spam_reason' => $spam['reason'] ?? null,
             ],
         ]);
 
         return redirect()
-            ->to(url('/referrals').'#apply')
+            ->to(url('/referrals').($request->boolean('sms_consent_presented') ? '?ringcentral=true' : '').'#apply')
             ->with('referral_application_success', true);
     }
 

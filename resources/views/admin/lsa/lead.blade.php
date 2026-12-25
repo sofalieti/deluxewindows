@@ -10,6 +10,7 @@
           · {{ $lead['created_at'] }}
           · {{ str_replace('_', ' ', strtolower($lead['status'])) }}
         </div>
+        <div class="text-muted">LSA account: {{ $lead['account_label'] }}</div>
         @if($lead['phone'] !== '')
           <div class="mt-2">
             <a href="tel:{{ $lead['phone'] }}">{{ $lead['phone'] }}</a>

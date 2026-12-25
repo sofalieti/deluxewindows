@@ -396,12 +396,13 @@
                   id="wf-form-Main-Form"
                   name="wf-form-Main-Form"
                   data-name="Main Form"
-                  method="get"
+                  method="POST" action="{{ route('contact.submit') }}"
                   class="form-3"
                   data-wf-page-id="{{ $heroPageId }}"
                   data-wf-element-id="{{ $heroElementId }}"
                   @if(empty($windowHeroImage) && !$brandLikeHero) aria-label="Main Form" @endif
                 >
+                  @csrf
                   <div class="div-block-22">
                     @if($brandLikeHero)
                     @if(!empty($brandLogo))
@@ -541,6 +542,7 @@
                       </div>
                     </div>
                   </div>
+                  @include('partials.sms-consent')
                   <div class="primary-button space-between-v1">
                     <input
                       type="submit"

@@ -39,6 +39,9 @@ class MailboxSettingsScreen extends Screen
                 'google_status' => $connected
                     ? ('Connected as '.($setting->google_connected_email ?: $setting->username))
                     : 'Not connected',
+                'google_send_status' => $this->oauth->isSendConnected($setting)
+                    ? ('Lead emails send as '.$setting->google_send_connected_email)
+                    : 'Not connected. Inbox account stays as it is.',
                 'google_redirect_uri' => $this->oauth->redirectUri(),
                 'imap_host' => $setting->imap_host,
                 'imap_port' => $setting->imap_port,
@@ -99,6 +102,18 @@ class MailboxSettingsScreen extends Screen
                 ->rawClick();
         }
 
+        $bar[] = Link::make($this->oauth->isSendConnected($setting) ? 'Reconnect sofalieti@gmail.com' : 'Connect sofalieti@gmail.com for sending')
+            ->icon('bs.envelope')
+            ->route('platform.mailbox.google.send.redirect')
+            ->rawClick();
+
+        if ($this->oauth->isSendConnected($setting)) {
+            $bar[] = Button::make('Disconnect sending account')
+                ->icon('bs.x-circle')
+                ->method('disconnectSendGoogle')
+                ->confirm('Stop sending lead emails from this Gmail account? The inbox connection stays.');
+        }
+
         $bar[] = Button::make('Test connection')
             ->icon('bs.plug')
             ->method('testConnection');
@@ -117,8 +132,13 @@ class MailboxSettingsScreen extends Screen
         return [
             Layout::rows([
                 Input::make('setting.google_status')
-                    ->title('Google connection')
+                    ->title('Inbox account')
                     ->readonly(),
+
+                Input::make('setting.google_send_status')
+                    ->title('Sending account')
+                    ->readonly()
+                    ->help('Lead emails only. Connecting this does not change the inbox account.'),
 
                 Input::make('setting.google_redirect_uri')
                     ->title('Authorized redirect URI')
@@ -200,6 +220,12 @@ class MailboxSettingsScreen extends Screen
         Toast::info('Google mailbox disconnected.');
     }
 
+    public function disconnectSendGoogle(): void
+    {
+        $this->oauth->disconnectSend();
+        Toast::info('Sending Gmail disconnected. Inbox account is unchanged.');
+    }
+
     public function testConnection(Request $request): void
     {
         $this->settings->update($this->validatedSettings($request));
@@ -255,6 +281,7 @@ class MailboxSettingsScreen extends Screen
 
         unset(
             $data['google_status'],
+            $data['google_send_status'],
             $data['google_redirect_uri'],
             $data['last_sync_at'],
             $data['last_error'],

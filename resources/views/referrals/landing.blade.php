@@ -322,7 +322,7 @@
             <input id="referral_email" type="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" />
           </div>
           <div class="rf-field">
-            <label for="referral_phone">Phone <span>(optional)</span></label>
+            <label for="referral_phone">Phone <span>(optional unless you opt in to SMS)</span></label>
             <input id="referral_phone" type="tel" name="phone" value="{{ old('phone') }}" maxlength="50" autocomplete="tel" />
           </div>
           <div class="rf-field">
@@ -334,6 +334,7 @@
             <div class="rf-alert rf-alert--err" role="alert">{{ $errors->first() }}</div>
           @endif
 
+          @include('partials.sms-consent')
           <button type="submit" class="rf-btn rf-btn--accent rf-btn--block">Join the referral program</button>
           <p class="rf-form__fine">{{ $license }} · We never sell your info.</p>
         </form>

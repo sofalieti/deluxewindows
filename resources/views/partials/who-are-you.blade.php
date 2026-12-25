@@ -75,6 +75,7 @@
             <textarea id="who-own-message" name="Message" maxlength="3000" required placeholder="What are you planning?" class="w-input" rows="4"></textarea>
           </div>
         </div>
+        @include('partials.sms-consent')
         <div class="primary-button space-between-v1">
           <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button" value="Send request" />
         </div>

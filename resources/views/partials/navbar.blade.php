@@ -1394,7 +1394,8 @@
               </div>
             @endunless
             <div class="mobile-estimate-modal__form-wrap w-form">
-              <form id="wf-form-Mobile-Estimate-Modal" name="wf-form-Mobile-Estimate-Modal" method="get" class="mobile-estimate-modal__form js-laravel-lead-form">
+              <form id="wf-form-Mobile-Estimate-Modal" name="wf-form-Mobile-Estimate-Modal" method="POST" action="{{ route('contact.submit') }}" class="mobile-estimate-modal__form js-laravel-lead-form">
+                @csrf
                 <div class="mobile-estimate-modal__fields">
                   <div class="mobile-estimate-modal__row">
                     <div class="mobile-estimate-modal__field">
@@ -1422,6 +1423,7 @@
                   </div>
                 </div>
                 <p class="mobile-estimate-modal__offer-note bing-only">{{ bing_offer_percent() }}% OFF on 3+ {{ bing_offer_units() }}.</p>
+                @include('partials.sms-consent')
                 <div class="primary-button space-between-v1">
                   <input
                     type="submit"

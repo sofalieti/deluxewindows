@@ -74,15 +74,22 @@
                         >
                       </li>
                       <li class="footer-column-item">
-                        <a href="/privacy-policy" class="footer-item-link w-inline-block"
+                        <a href="{{ \App\Support\SmsConsent::previewEnabled() ? '/privacy-policy?ringcentral=true' : '/privacy-policy' }}" class="footer-item-link w-inline-block"
                           ><div>Privacy Policy</div></a
                         >
                       </li>
                       <li class="footer-column-item">
-                        <a href="/terms" class="footer-item-link w-inline-block"
+                        <a href="{{ \App\Support\SmsConsent::previewEnabled() ? '/terms?ringcentral=true' : '/terms' }}" class="footer-item-link w-inline-block"
                           ><div>Terms of Use</div></a
                         >
                       </li>
+                      @if(\App\Support\SmsConsent::previewEnabled())
+                      <li class="footer-column-item">
+                        <a href="/terms?ringcentral=true#sms" class="footer-item-link w-inline-block"
+                          ><div>SMS Terms and Conditions</div></a
+                        >
+                      </li>
+                      @endif
                     </ul>
                   </div>
                 </div>

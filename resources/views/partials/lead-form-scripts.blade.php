@@ -166,6 +166,9 @@
         referrer: firstValue(['referrer']) || attribution.referrer || storageGet('lead_param_referrer') || document.referrer,
         geo_location: geoLocation,
       });
+      if (fd.has('sms_consent_presented')) {
+        payload.sms_consent = fd.get('sms_consent') === '1';
+      }
       trackingParams.forEach(function (param) {
         payload[param] = firstValue([param]) || payload[param] || storageGet('lead_param_' + param);
       });
@@ -828,12 +831,14 @@
       return '';
     }
 
+    @unless(\App\Support\SmsConsent::previewEnabled())
     function toE164(raw) {
       const digits = String(raw || '').replace(/\D/g, '');
       if (digits.length === 10) return '+1' + digits;
       if (digits.length === 11 && digits.charAt(0) === '1') return '+' + digits;
       return undefined;
     }
+    @endunless
 
     function fireQualifiedLead(payload, leadId) {
       const qualifiedValues = { '3-5': 1, '6-10': 2, '11plus': 3, 'unsure': 1 };
@@ -842,10 +847,11 @@
       if (typeof window.gtag !== 'function') return;
 
       const email = payload.Email || payload.email || '';
-      const phone = toE164(payload.Phone || payload.phone || '');
       window.gtag('set', 'user_data', {
         email: email || undefined,
-        phone_number: phone,
+        @unless(\App\Support\SmsConsent::previewEnabled())
+        phone_number: toE164(payload.Phone || payload.phone || ''),
+        @endunless
       });
 
       const conversion = {
@@ -1000,7 +1006,9 @@
           if (typeof window.gtag_report_conversion === 'function') {
             window.gtag_report_conversion(undefined, {
               email: payload.Email || payload.email || '',
+              @unless(\App\Support\SmsConsent::previewEnabled())
               phone: payload.Phone || payload.phone || '',
+              @endunless
               leadId: data && data.id ? String(data.id) : '',
             });
           }

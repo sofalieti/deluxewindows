@@ -8,6 +8,7 @@ use App\Mail\LeadNotificationMail;
 use App\Models\Lead;
 use App\Services\ContactFromLeadService;
 use App\Services\LeadSpamGuard;
+use App\Support\SmsConsent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -50,6 +51,7 @@ class CallbackRequestController extends Controller
     {
         $payload = [
             'phone' => trim((string) ($request->input('phone') ?: $request->input('Phone'))),
+            'sms_consent' => $request->input('sms_consent'),
             'channel' => strtolower(trim((string) $request->input('channel', 'callback'))),
             'page_url' => trim((string) (
                 $request->input('page_url')
@@ -80,6 +82,7 @@ class CallbackRequestController extends Controller
 
         $validator = Validator::make($payload, [
             'phone' => 'required|string|max:50',
+            'sms_consent' => 'nullable|boolean',
             'channel' => 'required|in:callback,sms,whatsapp',
             'page_url' => 'nullable|string|max:1000',
             'landing_page' => 'nullable|string|max:1000',
@@ -109,9 +112,13 @@ class CallbackRequestController extends Controller
         }
 
         $validated = $validator->validated();
-        $channel = $validated['channel'];
-        $channelMeta = self::CHANNELS[$channel];
         $phone = $validated['phone'];
+        $consent = SmsConsent::metadata($validated['sms_consent'] ?? null, $phone, $request->boolean('sms_consent_presented'));
+        $channel = $validated['channel'];
+        if ($channel === 'sms' && ($consent['sms_consent'] ?? null) === false) {
+            $channel = 'callback';
+        }
+        $channelMeta = self::CHANNELS[$channel];
         $digits = preg_replace('/\D+/', '', $phone) ?? '';
         $last10 = strlen($digits) >= 10 ? substr($digits, -10) : $digits;
         if ($last10 === '') {
@@ -156,6 +163,7 @@ class CallbackRequestController extends Controller
             'request_id' => (string) $request->headers->get('x-request-id', ''),
             'via' => $via,
             'channel' => $channel,
+            ...$consent,
             'geo_location' => $validated['geo_location'],
             'landing_page' => $validated['landing_page'],
             'referrer' => $validated['referrer'],

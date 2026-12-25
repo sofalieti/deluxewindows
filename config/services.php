@@ -90,7 +90,10 @@ return [
         'client_secret' => env('GOOGLE_LSA_CLIENT_SECRET'),
         'refresh_token' => env('GOOGLE_LSA_REFRESH_TOKEN'),
         'manager_customer_id' => env('GOOGLE_LSA_MANAGER_CUSTOMER_ID'),
-        // Optional. When empty, the inbox uses every account id from the LSA report.
+        // Direct access uses the specified advertisers in Google Ads API v25+, not the legacy MCC report.
+        'direct_access' => env('GOOGLE_LSA_DIRECT_ACCESS', false),
+        'customer_ids' => env('GOOGLE_LSA_CUSTOMER_IDS', ''),
+        // Single-account fallback; used for the legacy path if configured.
         'customer_id' => env('GOOGLE_LSA_CUSTOMER_ID'),
         'oauth_redirect_uri' => env('GOOGLE_LSA_OAUTH_REDIRECT_URI', 'https://www.deluxewindows.com'),
         'oauth_state' => env('GOOGLE_LSA_OAUTH_STATE'),

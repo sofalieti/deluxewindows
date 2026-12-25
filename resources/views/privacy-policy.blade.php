@@ -62,14 +62,33 @@
               <li>Operate, maintain, secure, and improve the Site</li>
               <li>Measure marketing performance and understand how visitors use the Site</li>
               <li>Comply with law, enforce our terms, and protect our rights and customers</li>
-              <li>Send text messages you opt into, as described in our <a href="/terms#sms">SMS Terms of Service</a></li>
+              @if(\App\Support\SmsConsent::previewEnabled())
+                <li>Send text messages you opt into, as described in our <a href="/terms?ringcentral=true#sms">SMS Terms and Conditions</a></li>
+              @else
+                <li>Send text messages you opt into, as described in our <a href="/terms#sms">SMS Terms of Service</a></li>
+              @endif
             </ul>
+
+            @if(\App\Support\SmsConsent::previewEnabled())
+            <h3 id="sms-privacy">SMS Privacy</h3>
+            <p>
+              If you choose to opt in, Deluxe Windows may send SMS messages regarding your inquiries,
+              estimates, appointments, project updates, and customer support. Message frequency may vary.
+              Message and data rates may apply. Reply STOP to unsubscribe or HELP for assistance.
+              SMS consent is voluntary. You can submit an inquiry without opting in, and consent is not
+              a condition of purchase. See our <a href="/terms?ringcentral=true#sms">SMS Terms and Conditions</a>.
+            </p>
+            <p>
+              No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. SMS opt-in data and consent will not be shared with third parties, except service providers necessary to deliver SMS services.
+            </p>
+            @else
             <p>
               If you opt in to SMS, messaging frequency may vary and message and data rates may apply.
               Reply STOP to opt out, or text HELP for help. The full terms are at
               <a href="https://www.deluxewindows.com/terms#sms">https://www.deluxewindows.com/terms#sms</a>.
               SMS opt-in data and consent are not shared with third parties or affiliates.
             </p>
+            @endif
 
             <h2 id="cookies">3. Cookies, Analytics, and Advertising</h2>
             <p>
@@ -103,13 +122,22 @@
               <li><strong>Business transfers</strong> in connection with a merger, acquisition, financing, or sale of assets</li>
             </ul>
             <p>
+              @if(\App\Support\SmsConsent::previewEnabled())
+              SMS information is subject to the limits described in <a href="#sms-privacy">SMS Privacy</a>.
+              The general sharing categories above do not expand those limits.
+              @else
               SMS opt-in data and consent are not shared with third parties or affiliates. The categories above
               do not include text-message opt-in data or consent.
+              @endif
             </p>
             <p>
               We do not sell personal information for money. Under California law, some advertising or analytics
               disclosures may be considered a “sale” or “sharing” of personal information for cross-context
-              behavioral advertising. See Section 6 for your choices.
+              behavioral advertising.
+              @if(\App\Support\SmsConsent::previewEnabled())
+                This does not include information from our SMS program.
+              @endif
+              See Section 6 for your choices.
             </p>
 
             <h2 id="retention">5. Retention</h2>

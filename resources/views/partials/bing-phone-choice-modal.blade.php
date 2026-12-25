@@ -59,7 +59,8 @@
         Hours: <strong>Mon–Fri, 9:00 AM – 7:00 PM (PT)</strong>.
         Closed weekends — we’ll still get back to you.
       </p>
-      <form class="bing-phone-choice__form" data-bing-phone-contact-form novalidate>
+      <form class="bing-phone-choice__form" data-bing-phone-contact-form method="POST" action="{{ route('callback-request.store') }}" novalidate>
+        @csrf
         <input type="hidden" name="channel" value="callback" data-bing-phone-channel>
         <label class="bing-phone-choice__label" for="bingPhoneContactInput">Your phone number</label>
         <input
@@ -76,6 +77,7 @@
         <p class="bing-phone-choice__success" data-bing-phone-success hidden>
           Thanks — we’ll be in touch soon.
         </p>
+        @include('partials.sms-consent')
         <div class="bing-phone-choice__actions">
           <button type="submit" class="bing-phone-choice__btn bing-phone-choice__btn--primary" data-bing-phone-submit>
             Send request

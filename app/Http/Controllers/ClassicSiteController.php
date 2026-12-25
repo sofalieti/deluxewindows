@@ -556,6 +556,7 @@ class ClassicSiteController extends Controller
             'full_name' => trim((string) ($request->input('full_name') ?: $request->input('Name'))),
             'email' => trim((string) ($request->input('email') ?: $request->input('Email'))),
             'phone' => trim((string) ($request->input('phone') ?: $request->input('Phone'))),
+            'sms_consent' => $request->input('sms_consent'),
             'city' => trim((string) ($request->input('city') ?: $request->input('Subject'))),
             'message' => trim((string) ($request->input('message') ?: $request->input('Message'))),
             'page_url' => trim((string) (
@@ -593,6 +594,7 @@ class ClassicSiteController extends Controller
             'full_name' => 'required|string|max:255',
             'email' => 'nullable|email|max:255',
             'phone' => 'required|string|max:50',
+            'sms_consent' => 'nullable|boolean',
             'city' => 'nullable|string|max:100',
             'message' => 'nullable|string|max:3000',
             'page_url' => 'nullable|string|max:1000',
@@ -701,6 +703,11 @@ class ClassicSiteController extends Controller
         $meta = [
             'request_id' => (string) $request->headers->get('x-request-id', ''),
             'via' => 'classic-site-contact-form',
+            ...\App\Support\SmsConsent::metadata(
+                $validated['sms_consent'] ?? null,
+                $validated['phone'],
+                $request->boolean('sms_consent_presented'),
+            ),
             'geo_location' => $validated['geo_location'],
             'landing_page' => $validated['landing_page'],
             'referrer' => $validated['referrer'],

@@ -130,9 +130,26 @@
             <h2 id="privacy">11. Privacy</h2>
             <p>
               Our collection and use of personal information are described in our
-              <a href="/privacy-policy">Privacy Policy</a>, which is incorporated into these Terms by reference.
+              <a href="{{ \App\Support\SmsConsent::previewEnabled() ? '/privacy-policy?ringcentral=true' : '/privacy-policy' }}">Privacy Policy</a>, which is incorporated into these Terms by reference.
             </p>
 
+            @if(\App\Support\SmsConsent::previewEnabled())
+            <h2 id="sms">12. SMS Terms and Conditions</h2>
+            <p>
+              Deluxe Windows sends SMS messages regarding your inquiries, estimates, appointments, project
+              updates, and customer support. You can opt in by selecting the optional SMS consent checkbox
+              and submitting a form with your phone number. Leaving the box unchecked does not prevent
+              submission. Consent is not a condition of purchase.
+            </p>
+            <ul>
+              <li>Message frequency may vary.</li>
+              <li>Message and data rates may apply.</li>
+              <li>Reply STOP to unsubscribe at any time.</li>
+              <li>Reply HELP for assistance, email <a href="mailto:info@deluxewindows.com">info@deluxewindows.com</a>, or call <a href="tel:{{ site_phone_tel() }}">{{ site_phone_display() }}</a>.</li>
+              <li>See our <a href="/privacy-policy?ringcentral=true">Privacy Policy</a> for how we handle your information.</li>
+              <li>Carriers are not liable for delayed or undelivered messages.</li>
+            </ul>
+            @else
             <h2 id="sms">12. SMS Terms of Service</h2>
             <p>
               By opting into SMS from a web form or other medium, you are agreeing to receive SMS messages from
@@ -150,6 +167,7 @@
             <p>
               Message HELP for help. Reply STOP to any message to opt out.
             </p>
+            @endif
 
             <h2 id="governing-law">13. Governing Law and Disputes</h2>
             <p>

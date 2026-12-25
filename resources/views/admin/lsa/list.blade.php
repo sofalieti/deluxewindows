@@ -22,9 +22,17 @@
         <a href="{{ $connectUrl }}" class="alert-link">Connect the Google account that has Ads access</a>
       @endif
     </div>
-  @elseif($leads === [])
-    <p class="text-muted mb-0">No Local Services leads in this range.</p>
   @else
+    @foreach($warnings as $warning)
+      <div class="alert alert-warning">{{ $warning }}</div>
+    @endforeach
+  @endif
+
+  @if(!$error && $warnings === [] && $leads === [])
+    <p class="text-muted mb-0">No Local Services leads in this range.</p>
+  @endif
+
+  @if($leads !== [])
     <div class="table-responsive">
       <table class="table">
         <thead>
@@ -32,6 +40,7 @@
             <th>When</th>
             <th>Type</th>
             <th>Customer</th>
+            <th>LSA account</th>
             <th>Phone</th>
             <th>Charge</th>
             <th></th>
@@ -42,12 +51,8 @@
             <tr>
               <td>{{ $lead['created_at'] }}</td>
               <td>{{ $lead['type'] === 'PHONE_CALL' ? 'Call' : ($lead['type'] === 'MESSAGE' ? 'Message' : str_replace('_', ' ', strtolower($lead['type']))) }}</td>
-              <td>
-                <div>{{ $lead['name'] !== '' ? $lead['name'] : 'Unknown name' }}</div>
-                @if($lead['business_name'] !== '')
-                  <div class="text-muted small">{{ $lead['business_name'] }}</div>
-                @endif
-              </td>
+              <td>{{ $lead['name'] !== '' ? $lead['name'] : 'Unknown name' }}</td>
+              <td>{{ $lead['account_label'] }}</td>
               <td>
                 {{ $lead['phone'] }}
                 @if($lead['extension'] !== '')

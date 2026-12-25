@@ -108,16 +108,18 @@
         window.uetq = window.uetq || [];
         var pid = {};
         var em = String(user.email || '').trim().toLowerCase();
-        var phDigits = String(user.phone || '').replace(/\D/g, '');
         if (em) {
           pid.em = em;
         }
+        @unless(\App\Support\SmsConsent::previewEnabled())
+        var phDigits = String(user.phone || '').replace(/\D/g, '');
         if (phDigits.length === 10) {
           phDigits = '1' + phDigits;
         }
         if (phDigits.length >= 11) {
           pid.ph = '+' + phDigits;
         }
+        @endunless
         if (pid.em || pid.ph) {
           window.uetq.push('set', { pid: pid });
         }
@@ -144,6 +146,9 @@
       'webflow-overrides/audience-paths.css',
       'webflow-overrides/compare-landing.css',
     ]) }}" rel="stylesheet" type="text/css" />
+    @if(\App\Support\SmsConsent::previewEnabled())
+      <link href="{{ asset('webflow-overrides/sms-consent.css') }}" rel="stylesheet" />
+    @endif
     <script type="text/javascript">
       document.documentElement.className = document.documentElement.className
         .replace(/\bwf-loading\b/g, 'wf-active')

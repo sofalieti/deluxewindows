@@ -95,10 +95,11 @@
       <form
         id="wf-form-Hero-New-Mobile"
         name="wf-form-Hero-New-Mobile"
-        method="get"
+        method="POST" action="{{ route('contact.submit') }}"
         class="hero-nm__form js-laravel-lead-form"
         data-form-id="hero-new-mobile"
       >
+        @csrf
         <label class="hero-nm__label" for="hero-nm-name">Full name*</label>
         <input
           id="hero-nm-name"
@@ -137,6 +138,7 @@
           placeholder="{{ $cityPlaceholder }}"
         />
 
+        @include('partials.sms-consent')
         <button type="submit" class="hero-nm__submit" data-wait="Please wait...">
           Book consultation
         </button>

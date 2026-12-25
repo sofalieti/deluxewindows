@@ -83,6 +83,8 @@ class ReferralApplicationViewScreen extends Screen
                 Sight::make('email', 'Email'),
                 Sight::make('phone', 'Phone')
                     ->render(fn (ReferralApplication $app) => e(trim((string) $app->phone) !== '' ? (string) $app->phone : '—')),
+                Sight::make('sms_consent', 'Website SMS consent')
+                    ->render(fn (ReferralApplication $app) => e(\App\Support\SmsConsent::label($app->meta, $app->phone))),
                 Sight::make('message', 'How will you share?')
                     ->render(function (ReferralApplication $app): string {
                         $message = trim((string) $app->message);

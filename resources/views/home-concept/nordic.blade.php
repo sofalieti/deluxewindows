@@ -63,13 +63,15 @@
         <p class="nd-hero__promo-title">Get Deluxe {{ $c['promoName'] !== '' ? $c['promoName'] : 'Sale' }}</p>
         <p class="nd-hero__promo-pct">{{ $c['discountLabel'] }}<small>on windows &amp; doors</small></p>
       </div>
-      <form id="nd-hero-form" name="nd-hero-form" method="get" class="nd-form nd-form--hero" data-form-id="Home Concept Nordic Hero Form" aria-label="Request a free estimate">
+      <form id="nd-hero-form" name="nd-hero-form" method="POST" action="{{ route('contact.submit') }}" class="nd-form nd-form--hero" data-form-id="Home Concept Nordic Hero Form" aria-label="Request a free estimate">
+        @csrf
         <input type="hidden" name="Form ID" value="Home Concept Nordic Hero Form" />
         <label class="nd-field nd-field--wide"><span>Full name*</span><input type="text" name="Name" autocomplete="name" required maxlength="256" placeholder="Full name" /></label>
         <label class="nd-field"><span>Email*</span><input type="email" name="Email" autocomplete="email" required maxlength="256" placeholder="example@email.com" /></label>
         <label class="nd-field"><span>Phone*</span><input type="tel" name="Phone" autocomplete="tel" inputmode="tel" required maxlength="256" placeholder="{{ $c['phoneDisplay'] }}" /></label>
         <label class="nd-field nd-field--wide"><span>City</span><input type="text" name="Subject" autocomplete="address-level2" maxlength="256" placeholder="San Francisco" /></label>
         <label class="nd-field nd-field--wide"><span>Description</span><textarea name="Message" maxlength="5000" rows="3" placeholder="Write your message here..."></textarea></label>
+        @include('partials.sms-consent')
         <button type="submit" class="nd-submit" data-wait="Please wait...">Request a Free Estimate</button>
         <p class="nd-fine">Offer valid through {{ $c['promoEnd'] ? $c['promoEnd']->format('F j, Y') : 'the end of the promotion' }}. A real person calls within one business day.</p>
       </form>

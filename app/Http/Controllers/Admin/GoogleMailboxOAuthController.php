@@ -25,6 +25,19 @@ class GoogleMailboxOAuthController
         }
     }
 
+    public function redirectSend(Request $request, GoogleMailboxOAuthService $oauth): RedirectResponse
+    {
+        abort_unless($request->user()?->hasAccess('platform.mailbox'), 403);
+
+        try {
+            return $oauth->redirectForSend();
+        } catch (Throwable $e) {
+            Toast::error($e->getMessage());
+
+            return redirect()->route('platform.mailbox.settings');
+        }
+    }
+
     public function callback(Request $request, GoogleMailboxOAuthService $oauth): RedirectResponse
     {
         abort_unless($request->user()?->hasAccess('platform.mailbox'), 403);
@@ -37,7 +50,12 @@ class GoogleMailboxOAuthController
 
         try {
             $setting = $oauth->handleCallback();
-            Toast::success('Google mailbox connected as '.$setting->google_connected_email);
+            $purpose = (string) session()->pull('mailbox.oauth_completed_purpose', 'mailbox');
+            if ($purpose === 'send') {
+                Toast::success('Lead mail will send as '.$setting->google_send_connected_email.'. Inbox stays '.$setting->google_connected_email.'.');
+            } else {
+                Toast::success('Google mailbox connected as '.$setting->google_connected_email);
+            }
         } catch (Throwable $e) {
             Toast::error($e->getMessage());
         }

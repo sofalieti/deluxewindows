@@ -415,6 +415,10 @@ button.who-card {
   margin-top: 28px;
 }
 
+.who-hero__rating {
+  margin-top: 18px;
+}
+
 /* Right-side architectural snapshot brief card */
 
 .who-hero__brief {

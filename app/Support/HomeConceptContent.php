@@ -196,7 +196,15 @@ final class HomeConceptContent
             'footerLinks' => [
                 'About Us' => '/about', 'Windows' => '/windows', 'Doors' => '/doors', 'Brands' => '/brands',
                 'Glossary' => '/glossary', 'Contact Us' => '/contacts', 'Testimonials' => '/testimonials',
-                'Financing' => '/financing', 'FAQs' => '/faq', 'Privacy Policy' => '/privacy-policy', 'Terms of Use' => '/terms',
+                'Financing' => '/financing', 'FAQs' => '/faq',
+                ...(SmsConsent::previewEnabled() ? [
+                    'Privacy Policy' => '/privacy-policy?ringcentral=true',
+                    'Terms of Use' => '/terms?ringcentral=true',
+                    'SMS Terms and Conditions' => '/terms?ringcentral=true#sms',
+                ] : [
+                    'Privacy Policy' => '/privacy-policy',
+                    'Terms of Use' => '/terms',
+                ]),
             ],
             'images' => [
                 'hero' => '/webflow-assets/images/home-concept/home-concept-hero.jpg',

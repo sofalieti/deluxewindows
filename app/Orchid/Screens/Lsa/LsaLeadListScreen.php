@@ -25,17 +25,18 @@ class LsaLeadListScreen extends Screen
         }
 
         $error = $inbox->unavailableReason();
-        $leads = [];
+        $result = ['leads' => [], 'warnings' => []];
         if ($error === null) {
             try {
-                $leads = $inbox->leads($days, $type !== '' ? $type : null);
+                $result = $inbox->leadList($days, $type !== '' ? $type : null);
             } catch (Throwable $exception) {
                 $error = $exception->getMessage();
             }
         }
 
         return [
-            'leads' => $leads,
+            'leads' => $result['leads'],
+            'warnings' => $result['warnings'],
             'error' => $error,
             'days' => $days,
             'type' => $type,

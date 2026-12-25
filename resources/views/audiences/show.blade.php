@@ -67,6 +67,9 @@
                 <span>{{ $phoneDisplay }}</span>
               </a>
             </div>
+            <div class="who-hero__rating ms-home-hero__badge">
+              @include('partials.trust-rating')
+            </div>
           </div>
 
           <div class="who-hero__form hero-page" id="estimate">
@@ -125,6 +128,7 @@
                     </div>
                   </div>
                 </div>
+                @include('partials.sms-consent')
                 <div class="primary-button space-between-v1">
                   <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button bing-hide" value="Request a Free Estimate" />
                   <input type="submit" data-wait="Please wait..." class="inside-input-button text-light w-button bing-only" value="Quick Estimate" />
@@ -143,49 +147,7 @@
       </div>
     </header>
 
-    {{-- Flush signature Deluxe trust strip --}}
-    <section class="who-trust" aria-label="Deluxe Windows credentials">
-      <div class="w-layout-blockcontainer container-default w-container">
-        <div class="who-trust__grid">
-          <div class="who-trust__item who-trust__item--license">
-            <span class="who-trust__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>
-            </span>
-            <div>
-              <strong>CA Lic. #{{ $cslb }}</strong>
-              <span>Licensed, bonded &amp; insured</span>
-            </div>
-          </div>
-          <div class="who-trust__item">
-            <span class="who-trust__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            </span>
-            <div>
-              <strong>30+ Years in the Bay Area</strong>
-              <span>5,000+ completed installations</span>
-            </div>
-          </div>
-          <div class="who-trust__item">
-            <span class="who-trust__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 14.5 7 21l5-2.5L17 21l-1.5-6.5"/></svg>
-            </span>
-            <div>
-              <strong>AAMA Certified Crews</strong>
-              <span>100% employee-owned team</span>
-            </div>
-          </div>
-          <div class="who-trust__item">
-            <span class="who-trust__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h6"/><path d="M9 14h6"/></svg>
-            </span>
-            <div>
-              <strong>{{ $audience['trust_fourth_title'] }}</strong>
-              <span>{{ $audience['trust_fourth_sub'] }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    @include('partials.trust-badges', ['trustReviewsInHero' => true])
 
     {{-- Asymmetric pillars section --}}
     <section class="section who-pillars" aria-labelledby="who-pillars-heading">
