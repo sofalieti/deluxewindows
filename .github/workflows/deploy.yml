@@ -109,6 +109,7 @@ jobs:
             "$PHP_BIN" /usr/bin/composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
             "$PHP_BIN" artisan migrate --force
             # LSA client id/secret live in GitHub secrets, not in git. Empty values are skipped.
+            # A refresh token already on the server is kept: Connect writes a live one to .env.
             "$PHP_BIN" artisan ads:lsa-install
             "$PHP_BIN" -r 'require "vendor/autoload.php"; $key = getenv("GOOGLE_MAPS_BROWSER_KEY"); if ($key !== false && preg_match("/^[A-Za-z0-9_-]+$/D", $key)) { \App\Services\Ads\GoogleLsaClient::upsertEnvFile(".env", ["GOOGLE_MAPS_BROWSER_KEY" => $key]); }'
             "$PHP_BIN" artisan optimize:clear

@@ -136,6 +136,29 @@ test('a homepage code with the wrong state stays on the homepage', function () {
     Http::assertNothingSent();
 });
 
+test('lsa install keeps a live refresh token instead of replacing it from github secrets', function () {
+    $path = tempnam(sys_get_temp_dir(), 'lsa-env');
+    file_put_contents($path, "GOOGLE_LSA_CLIENT_ID=old-id\nGOOGLE_LSA_REFRESH_TOKEN=live-token\n");
+    config()->set('services.google_lsa.env_path', $path);
+
+    putenv('GOOGLE_LSA_CLIENT_ID=new-id');
+    putenv('GOOGLE_LSA_REFRESH_TOKEN=stale-from-github');
+
+    $this->artisan('ads:lsa-install')
+        ->expectsOutputToContain('GOOGLE_LSA_CLIENT_ID stored')
+        ->expectsOutputToContain('GOOGLE_LSA_REFRESH_TOKEN already on the server')
+        ->assertSuccessful();
+
+    expect(file_get_contents($path))
+        ->toContain('GOOGLE_LSA_CLIENT_ID=new-id')
+        ->toContain('GOOGLE_LSA_REFRESH_TOKEN=live-token')
+        ->not->toContain('stale-from-github');
+
+    putenv('GOOGLE_LSA_CLIENT_ID');
+    putenv('GOOGLE_LSA_REFRESH_TOKEN');
+    @unlink($path);
+});
+
 test('the lsa env writer updates one key and leaves the rest of the file', function () {
     $path = tempnam(sys_get_temp_dir(), 'lsa-env');
     file_put_contents($path, "APP_NAME=Deluxe\nGOOGLE_LSA_CLIENT_ID=old\n");

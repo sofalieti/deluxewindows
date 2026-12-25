@@ -14,8 +14,9 @@ class GoogleLsaInstallCommand extends Command
 
     protected $description = 'Copy Google LSA credentials from the process environment into .env';
 
-    public function handle(): int
+    public function handle(GoogleLsaClient $lsa): int
     {
+        $path = $lsa->envPath();
         $pairs = [];
 
         foreach ([
@@ -26,9 +27,18 @@ class GoogleLsaInstallCommand extends Command
             'GOOGLE_LSA_OAUTH_STATE',
         ] as $key) {
             $value = getenv($key);
-            if (is_string($value) && trim($value) !== '') {
-                $pairs[$key] = trim($value);
+            if (! is_string($value) || trim($value) === '') {
+                continue;
             }
+
+            $value = trim($value);
+            if ($key === 'GOOGLE_LSA_REFRESH_TOKEN' && GoogleLsaClient::readEnvValue($path, $key) !== '') {
+                $this->line('GOOGLE_LSA_REFRESH_TOKEN already on the server; left in place.');
+
+                continue;
+            }
+
+            $pairs[$key] = $value;
         }
 
         if ($pairs === []) {
@@ -38,7 +48,7 @@ class GoogleLsaInstallCommand extends Command
         }
 
         try {
-            GoogleLsaClient::upsertEnvFile(base_path('.env'), $pairs);
+            GoogleLsaClient::upsertEnvFile($path, $pairs);
         } catch (Throwable $exception) {
             $this->error($exception->getMessage());
 

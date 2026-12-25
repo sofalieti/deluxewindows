@@ -136,6 +136,27 @@ final class GoogleLsaClient
         return is_array($rows) ? array_values($rows) : [];
     }
 
+    public static function readEnvValue(string $path, string $key): string
+    {
+        if (! is_file($path)) {
+            return '';
+        }
+
+        $lines = file($path, FILE_IGNORE_NEW_LINES);
+        if ($lines === false) {
+            return '';
+        }
+
+        $prefix = $key.'=';
+        foreach ($lines as $line) {
+            if (str_starts_with($line, $prefix)) {
+                return trim(substr($line, strlen($prefix)));
+            }
+        }
+
+        return '';
+    }
+
     /**
      * @param  array<string, string>  $pairs
      */
