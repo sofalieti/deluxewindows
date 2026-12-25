@@ -13,6 +13,9 @@
       .dw-pad { padding-left: 22px !important; padding-right: 22px !important; }
       .dw-h1 { font-size: 24px !important; line-height: 1.25 !important; }
       .dw-btn a { display: block !important; }
+      .dw-stack { display: block !important; width: 100% !important; }
+      .dw-logo { width: 132px !important; }
+      .dw-header-phone { font-size: 15px !important; }
     }
   </style>
 </head>
@@ -25,16 +28,24 @@
       <td align="center" style="padding:24px 10px;">
         <table role="presentation" class="dw-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px; background-color:#ffffff; border-radius:16px; overflow:hidden;">
           <tr>
-            <td align="left" bgcolor="#ffffff" style="background-color:#ffffff; padding:18px 32px 8px; border-bottom:1px solid #e3e9ef;" class="dw-pad">
-              <a href="https://www.deluxewindows.com/" target="_blank" style="text-decoration:none;">
-                <img src="../../public/email-assets/logo.png" width="180" alt="Deluxe Windows" style="display:block; width:180px; height:auto;">
-              </a>
+            <td bgcolor="#ffffff" style="background-color:#ffffff; padding:18px 32px 12px; border-bottom:1px solid #e3e9ef;" class="dw-pad">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td valign="middle" align="left">
+                    <a href="https://www.deluxewindows.com/" target="_blank" style="text-decoration:none;">
+                      <img class="dw-logo" src="../../public/email-assets/logo.png" width="180" alt="Deluxe Windows" style="display:block; width:180px; height:auto;">
+                    </a>
+                  </td>
+                  <td class="dw-header-phone" valign="middle" align="right" style="font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:1.3; white-space:nowrap;">
+                    <a data-email-phone href="tel:+18887304144" style="color:#0b4a75; font-weight:bold; text-decoration:none;">(888) 730-4144</a>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
             <td class="dw-pad" style="padding:32px 32px 8px; font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:1.6; color:#33475b;">
-              <h1 class="dw-h1" style="margin:0 0 12px; font-size:28px; line-height:1.2; color:#10202e; font-weight:bold;">Thanks for reaching out, Alex</h1>
-              <p style="margin:0 0 16px;">Call or text <a href="tel:+18887304144" style="color:#0b4a75; font-weight:bold; text-decoration:none;">(888) 730-4144</a></p>
+              <h1 class="dw-h1" style="margin:0 0 16px; font-size:28px; line-height:1.2; color:#10202e; font-weight:bold;">Thanks for reaching out, Alex</h1>
               <p style="margin:0 0 16px;">You asked us about new windows or doors — here’s exactly what happens next, so there are no surprises.</p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;">
                 <tr>
@@ -81,7 +92,7 @@
           </tr>
           <tr>
             <td style="padding:28px 32px 8px; border-top:1px solid #e3e9ef; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.5; color:#33475b;" class="dw-pad">
-              Questions? Call or text <a href="tel:+18887304144" style="color:#0b4a75; font-weight:bold; text-decoration:none;">(888) 730-4144</a> or just reply to this email — a real person reads every reply.
+              Questions? Call or text <a data-email-phone href="tel:+18887304144" style="color:#0b4a75; font-weight:bold; text-decoration:none;">(888) 730-4144</a> or just reply to this email — a real person reads every reply.
             </td>
           </tr>
           <tr>
@@ -102,5 +113,41 @@
       </td>
     </tr>
   </table>
+  <script>
+    (function () {
+      function param(name) {
+        try { return new URLSearchParams(window.location.search).get(name) || ''; }
+        catch (_) { return ''; }
+      }
+      function slugify(value) {
+        return String(value).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      }
+      var raw = param('city') || param('utm_city');
+      if (!raw) return;
+      fetch('/service-area-phones.json')
+        .then(function (response) { return response.ok ? response.json() : Promise.reject(); })
+        .catch(function () { return fetch('https://www.deluxewindows.com/service-area-phones.json').then(function (response) { return response.ok ? response.json() : null; }); })
+        .then(function (table) {
+          if (!table || !table.cities) return;
+          var city = null;
+          if (/^\d+$/.test(raw)) {
+            var maps = [table.geo_google || table.geo || {}, table.geo_bing || {}];
+            for (var i = 0; i < maps.length && !city; i++) {
+              var slug = maps[i][raw];
+              if (slug) city = table.cities[slug] || null;
+            }
+          } else {
+            city = table.cities[slugify(raw)] || null;
+          }
+          if (!city || !city.phone_display || !city.phone_tel) return;
+          var links = document.querySelectorAll('[data-email-phone]');
+          for (var j = 0; j < links.length; j++) {
+            links[j].setAttribute('href', 'tel:' + city.phone_tel);
+            links[j].textContent = city.phone_display;
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
 </body>
 </html>

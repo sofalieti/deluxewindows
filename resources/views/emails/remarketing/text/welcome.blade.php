@@ -1,6 +1,6 @@
-Thanks for reaching out, {{ $greetingName }}
+Deluxe Windows · {{ $phoneDisplay }}
 
-Call or text {{ $phoneDisplay }}
+Thanks for reaching out, {{ $greetingName }}
 
 You asked us about new windows or doors — here's exactly what happens next, so there are no surprises.
 

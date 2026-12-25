@@ -22,6 +22,8 @@
       .dw-h1 { font-size: 24px !important; line-height: 1.25 !important; }
       .dw-btn a { display: block !important; }
       .dw-stack { display: block !important; width: 100% !important; }
+      .dw-logo { width: 132px !important; }
+      .dw-header-phone { font-size: 15px !important; }
     }
   </style>
 </head>
@@ -37,10 +39,19 @@
         <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
         <table role="presentation" class="dw-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px; background-color:#ffffff; border-radius:16px; overflow:hidden;">
           <tr>
-            <td align="left" bgcolor="#ffffff" style="background-color:#ffffff; padding:18px 32px 8px; border-bottom:1px solid #e3e9ef;" class="dw-pad">
-              <a href="{{ $link('/', 'logo') }}" target="_blank" style="text-decoration:none;">
-                <img src="{{ $img('logo.png') }}" width="180" alt="Deluxe Windows" style="display:block; width:180px; height:auto; color:#0b4a75; font-family:Arial, sans-serif; font-size:18px; font-weight:bold;">
-              </a>
+            <td bgcolor="#ffffff" style="background-color:#ffffff; padding:18px 32px 12px; border-bottom:1px solid #e3e9ef;" class="dw-pad">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td valign="middle" align="left">
+                    <a href="{{ $link('/', 'logo') }}" target="_blank" style="text-decoration:none;">
+                      <img class="dw-logo" src="{{ $img('logo.png') }}" width="180" alt="Deluxe Windows" style="display:block; width:180px; height:auto; color:#0b4a75; font-family:Arial, sans-serif; font-size:18px; font-weight:bold;">
+                    </a>
+                  </td>
+                  <td class="dw-header-phone" valign="middle" align="right" style="font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:1.3; white-space:nowrap;">
+                    <a href="tel:{{ $phoneTel }}" style="color:#0b4a75; font-weight:bold; text-decoration:none;">{{ $phoneDisplay }}</a>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
 

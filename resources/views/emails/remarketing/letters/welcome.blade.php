@@ -3,8 +3,7 @@
 @section('content')
   <tr>
     <td class="dw-pad" style="padding:32px 32px 8px; font-family:Arial, Helvetica, sans-serif; font-size:16px; line-height:1.6; color:#33475b;">
-      <h1 class="dw-h1" style="margin:0 0 12px; font-size:28px; line-height:1.2; color:#10202e; font-weight:bold;">Thanks for reaching out, {{ $greetingName }}</h1>
-      <p style="margin:0 0 16px;">Call or text <a href="tel:{{ $phoneTel }}" style="color:#0b4a75; font-weight:bold; text-decoration:none;">{{ $phoneDisplay }}</a></p>
+      <h1 class="dw-h1" style="margin:0 0 16px; font-size:28px; line-height:1.2; color:#10202e; font-weight:bold;">Thanks for reaching out, {{ $greetingName }}</h1>
       <p style="margin:0 0 16px;">You asked us about new windows or doors — here’s exactly what happens next, so there are no surprises.</p>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;">
