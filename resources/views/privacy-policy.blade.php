@@ -90,6 +90,17 @@
             </p>
             @endif
 
+            <h3 id="employee-sms-privacy">Employee SMS Privacy</h3>
+            <p>
+              When you sign up for voluntary employee SMS alerts, Deluxe Windows, Inc. records your mobile number,
+              employee account, electronic signature, consent date and terms, and any withdrawal of consent.
+              We use these records to manage and document your subscription and to send employee alerts.
+              SMS opt-in data and consent are not shared with third parties or affiliates.
+              We do not share mobile information with third parties or affiliates for marketing or promotional purposes.
+              Messaging providers receive only the information needed to deliver messages and process replies.
+              See our <a href="/terms#employee-sms-terms">Employee SMS Terms</a>.
+            </p>
+
             <h2 id="cookies">3. Cookies, Analytics, and Advertising</h2>
             <p>
               We use cookies and similar technologies for essential site functions, analytics, and advertising

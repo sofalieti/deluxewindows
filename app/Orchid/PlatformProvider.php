@@ -158,6 +158,11 @@ class PlatformProvider extends OrchidServiceProvider
                 ->route('platform.ringcentral-calls')
                 ->permission('platform.leads'),
 
+            Menu::make('Employee SMS alerts')
+                ->icon('bs.bell')
+                ->route('platform.employee-sms.show')
+                ->permission('platform.leads'),
+
             Menu::make('Call Analytics')
                 ->icon('bs.graph-up')
                 ->route('platform.analytics.calls')

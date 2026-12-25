@@ -169,6 +169,20 @@
             </p>
             @endif
 
+            <h3 id="employee-sms-terms">Employee SMS Terms</h3>
+            <p>
+              Deluxe Windows, Inc. offers optional {{ \App\Models\EmployeeSmsConsent::PROGRAM }}.
+              The program is for employees who enter their own mobile number, check the optional consent box,
+              and electronically sign the form in the employee dashboard. Consent is not required for employment.
+            </p>
+            <ul>
+              <li>Message frequency may vary. Message and data rates may apply.</li>
+              <li>Reply STOP to opt out, or withdraw consent in Employee SMS alerts in the dashboard.</li>
+              <li>Reply HELP for assistance or email <a href="mailto:info@deluxewindows.com">info@deluxewindows.com</a>.</li>
+              <li>Carriers are not liable for delayed or undelivered messages.</li>
+              <li>See our <a href="/privacy-policy#employee-sms-privacy">Privacy Policy</a> for this program.</li>
+            </ul>
+
             <h2 id="governing-law">13. Governing Law and Disputes</h2>
             <p>
               These Terms are governed by the laws of the State of California, without regard to conflict-of-law

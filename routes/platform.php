@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AdminOmniSearchController;
+use App\Http\Controllers\Admin\EmployeeSmsConsentController;
 use App\Http\Controllers\Admin\GoogleMailboxOAuthController;
 use App\Http\Controllers\Admin\ReferralPrintController;
 use App\Http\Controllers\Admin\LsaRecordingController;
@@ -90,6 +91,10 @@ Route::screen('leads', LeadListScreen::class)
 
 Route::screen('lsa', LsaLeadListScreen::class)
     ->name('platform.lsa');
+
+Route::get('employee-sms', [EmployeeSmsConsentController::class, 'show'])->name('platform.employee-sms.show');
+Route::post('employee-sms', [EmployeeSmsConsentController::class, 'store'])->name('platform.employee-sms.store');
+Route::delete('employee-sms', [EmployeeSmsConsentController::class, 'destroy'])->name('platform.employee-sms.destroy');
 
 Route::screen('lsa/{customer}/{lead}', LsaLeadViewScreen::class)
     ->name('platform.lsa.lead')
