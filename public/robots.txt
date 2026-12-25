@@ -10,4 +10,7 @@ Disallow: /admin
 # Internal reports (not for search)
 Disallow: /seo-reports/
 
+# Email layout preview
+Disallow: /email-preview/
+
 Sitemap: https://www.deluxewindows.com/sitemap.xml
