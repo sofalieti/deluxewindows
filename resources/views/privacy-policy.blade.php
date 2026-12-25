@@ -95,6 +95,7 @@
               When you sign up for voluntary employee SMS alerts, Deluxe Windows, Inc. records your mobile number,
               employee account, electronic signature, consent date and terms, and any withdrawal of consent.
               We use these records to manage and document your subscription and to send employee alerts.
+              When you use the public form, we send a confirmation link to your existing employee account email.
               SMS opt-in data and consent are not shared with third parties or affiliates.
               We do not share mobile information with third parties or affiliates for marketing or promotional purposes.
               Messaging providers receive only the information needed to deliver messages and process replies.

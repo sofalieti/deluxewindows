@@ -1,10 +1,12 @@
 <?php
 
+use App\Mail\EmployeeSmsConfirmationMail;
 use App\Models\EmployeeSmsConsent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 
 uses(RefreshDatabase::class);
 
@@ -89,4 +91,59 @@ test('sms consent is versioned, private, idempotent and can be replaced or withd
     expect(EmployeeSmsConsent::count())->toBe(2)
         ->and(EmployeeSmsConsent::query()->whereNull('revoked_at')->count())->toBe(0);
     Http::assertNothingSent();
+});
+
+test('a guest can open the form and eligible employees can opt in and withdraw without signing in', function () {
+    Mail::fake();
+    $employee = employeeSmsUser();
+    $url = route('employee-sms.show');
+    $this->get($url)->assertOk()
+        ->assertSee('No sign-in is required')
+        ->assertSee('type="checkbox" value="1" autocomplete="off"', false)
+        ->assertDontSee('checked')
+        ->assertSee('/privacy-policy#employee-sms-privacy')
+        ->assertSee('/terms#employee-sms-terms');
+
+    $this->post($url, [
+        'intent' => 'subscribe', 'email' => strtoupper($employee->email),
+        'phone' => '650-555-0101', 'signed_name' => 'Sam Rivera', 'consent' => '1',
+    ])->assertRedirect($url);
+    Mail::assertSent(EmployeeSmsConfirmationMail::class, fn ($mail) => $mail->hasTo($employee->email));
+    $link = Mail::sent(EmployeeSmsConfirmationMail::class)->sole()->confirmationUrl;
+    expect(EmployeeSmsConsent::count())->toBe(0);
+
+    $this->get($link)->assertOk()->assertSee('0101')->assertDontSee('+16505550101')
+        ->assertHeader('Referrer-Policy', 'no-referrer');
+    expect(EmployeeSmsConsent::count())->toBe(0);
+    $this->post($link)->assertRedirect($url)->assertSessionHas('status', 'Your SMS consent was recorded.');
+    expect(EmployeeSmsConsent::query()->sole()->user_id)->toBe($employee->id);
+    $this->post($link)->assertRedirect($url)->assertSessionHas('status', fn ($status) => str_contains($status, 'already used'));
+    expect(EmployeeSmsConsent::count())->toBe(1);
+
+    $this->post($url, ['email' => $employee->email, 'intent' => 'withdraw'])->assertRedirect($url);
+    $withdraw = Mail::sent(EmployeeSmsConfirmationMail::class)->last()->confirmationUrl;
+    $this->get($withdraw)->assertOk()->assertSee('Confirm withdrawal');
+    expect(EmployeeSmsConsent::query()->sole()->revoked_at)->toBeNull();
+    $this->post($withdraw)->assertRedirect($url)->assertSessionHas('status', 'Your SMS consent was withdrawn.');
+    expect(EmployeeSmsConsent::query()->sole()->revoked_at)->not->toBeNull();
+    $this->assertGuest();
+});
+
+test('nonemployees cannot receive a confirmation and expired links do not record consent', function () {
+    Mail::fake();
+    $employee = employeeSmsUser();
+    $other = employeeSmsUser(false);
+    $url = route('employee-sms.show');
+    $data = ['intent' => 'subscribe', 'phone' => '650-555-0101', 'signed_name' => 'Sam Rivera', 'consent' => '1'];
+
+    $this->post($url, $data + ['email' => $other->email])->assertRedirect($url)
+        ->assertSessionHas('status', fn ($status) => str_contains($status, 'If this email belongs'));
+    Mail::assertNothingSent();
+    $this->post($url, $data + ['email' => $employee->email])->assertRedirect($url);
+    $link = Mail::sent(EmployeeSmsConfirmationMail::class)->sole()->confirmationUrl;
+
+    $this->travel(31)->minutes();
+    $this->get($link)->assertRedirect($url);
+    $this->post($link)->assertRedirect($url);
+    expect(EmployeeSmsConsent::count())->toBe(0);
 });

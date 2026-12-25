@@ -4,6 +4,7 @@ use App\Http\Controllers\BehaviorEventController;
 use App\Http\Controllers\CallbackRequestController;
 use App\Http\Controllers\ClassicSiteController;
 use App\Http\Controllers\PhoneClickController;
+use App\Http\Controllers\PublicEmployeeSmsConsentController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
@@ -80,6 +81,13 @@ Route::get('/about', [ClassicSiteController::class, 'about']);
 Route::get('/contacts', [ClassicSiteController::class, 'contacts']);
 Route::get('/privacy-policy', [ClassicSiteController::class, 'privacyPolicy']);
 Route::get('/terms', [ClassicSiteController::class, 'terms']);
+Route::get('/employee-sms', [PublicEmployeeSmsConsentController::class, 'show'])->name('employee-sms.show');
+Route::post('/employee-sms', [PublicEmployeeSmsConsentController::class, 'requestConfirmation'])
+    ->middleware('throttle:10,1')->name('employee-sms.request');
+Route::get('/employee-sms/confirm/{token}', [PublicEmployeeSmsConsentController::class, 'showConfirmation'])
+    ->where('token', '[a-f0-9]{64}')->name('employee-sms.confirm');
+Route::post('/employee-sms/confirm/{token}', [PublicEmployeeSmsConsentController::class, 'confirm'])
+    ->where('token', '[a-f0-9]{64}')->middleware('throttle:10,1')->name('employee-sms.apply');
 Route::get('/special-offers', [ClassicSiteController::class, 'specialOffers']);
 Route::post('/contact-form', [ClassicSiteController::class, 'submitContactForm'])->name('contact.submit');
 Route::post('/callback-request', [CallbackRequestController::class, 'store'])->name('callback-request.store');

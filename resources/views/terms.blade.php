@@ -173,11 +173,13 @@
             <p>
               Deluxe Windows, Inc. offers optional {{ \App\Models\EmployeeSmsConsent::PROGRAM }}.
               The program is for employees who enter their own mobile number, check the optional consent box,
-              and electronically sign the form in the employee dashboard. Consent is not required for employment.
+              and electronically sign the <a href="/employee-sms">employee SMS form</a>. Employees confirm
+              public-form requests through a link sent to their employee account email and can also use
+              the form in the employee dashboard. Consent is not required for employment.
             </p>
             <ul>
               <li>Message frequency may vary. Message and data rates may apply.</li>
-              <li>Reply STOP to opt out, or withdraw consent in Employee SMS alerts in the dashboard.</li>
+              <li>Reply STOP to opt out, or withdraw consent through the employee SMS form or dashboard.</li>
               <li>Reply HELP for assistance or email <a href="mailto:info@deluxewindows.com">info@deluxewindows.com</a>.</li>
               <li>Carriers are not liable for delayed or undelivered messages.</li>
               <li>See our <a href="/privacy-policy#employee-sms-privacy">Privacy Policy</a> for this program.</li>
